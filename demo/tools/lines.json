@@ -1,0 +1,86 @@
+[
+  {
+    "id": "title",
+    "scene": "Title",
+    "caption": "Agentic Hardware RAG is a retrieval agent for FPGA engineering. It finds answers in the VHDL standard and the AMD Vivado user guides, with no embeddings and no vector database.",
+    "speak": "Agentic Hardware RAG is a retrieval agent for F P G A engineering. It finds answers in the V H D L standard and the A M D Vivado user guides, with no embeddings, and no vector database."
+  },
+  {
+    "id": "tree",
+    "scene": "1 · The knowledge base",
+    "caption": "The knowledge base is a tree. Each document keeps its own hierarchy of chapters, sections and sub-sections, and every section is stored as its original text. Ten reference documents give more than 3,800 sections.",
+    "speak": "The knowledge base is a tree. Each document keeps its own hierarchy of chapters, sections and sub-sections, and every section is stored as its original text. Ten reference documents give more than three thousand eight hundred sections."
+  },
+  {
+    "id": "navigate",
+    "scene": "1 · The knowledge base",
+    "caption": "Retrieval is navigation, not similarity search. The model reads a document's table of contents, opens the branches that look right, and reads the next level down, the way an engineer uses a manual.",
+    "speak": "Retrieval is navigation, not similarity search. The model reads a document's table of contents, opens the branches that look right, and reads the next level down, the way an engineer uses a manual."
+  },
+  {
+    "id": "ask",
+    "scene": "2 · Ask",
+    "caption": "In the Ask tab, type a question in plain English: can a process with a sensitivity list contain a wait statement?",
+    "speak": "In the Ask tab, type a question in plain English. Can a process with a sensitivity list contain a wait statement?"
+  },
+  {
+    "id": "live",
+    "scene": "2 · Ask",
+    "caption": "The run streams live. A query analyzer decides what kind of request this is and which collections to search, then the reference lane walks the tree.",
+    "speak": "The run streams live. A query analyzer decides what kind of request this is, and which collections to search. Then the reference lane walks the tree."
+  },
+  {
+    "id": "navigator",
+    "scene": "3 · The trace",
+    "caption": "Every step can be opened. The knowledge categorizer picks the document: the 2008 edition of the VHDL standard. The tree navigator then reads its top-level table of contents, with a summary of each clause, and opens three of them.",
+    "speak": "Every step can be opened. The knowledge categorizer picks the document: the two thousand and eight edition of the V H D L standard. The tree navigator then reads its top level table of contents, with a summary of each clause, and opens three of them."
+  },
+  {
+    "id": "selection",
+    "scene": "3 · The trace",
+    "caption": "Section selection reads the next level of those branches and chooses two sections: 11.3, Process statement, and 10.2, Wait statement.",
+    "speak": "Section selection reads the next level of those branches, and chooses two sections: eleven point three, Process statement, and ten point two, Wait statement."
+  },
+  {
+    "id": "result",
+    "scene": "3 · The trace",
+    "caption": "The result is the original text of those sections, with their page numbers, exactly as the standard states it. An evidence check confirms that the text is enough to answer the question.",
+    "speak": "The result is the original text of those sections, with their page numbers, exactly as the standard states it. An evidence check confirms that the text is enough to answer the question."
+  },
+  {
+    "id": "second",
+    "scene": "4 · A second question",
+    "caption": "A second question, about timing constraints in Vivado: what is a false path, and when should I use a multicycle path instead?",
+    "speak": "A second question, about timing constraints in Vivado. What is a false path, and when should I use a multicycle path instead?"
+  },
+  {
+    "id": "retry",
+    "scene": "4 · A second question",
+    "caption": "Here the evidence check finds the first search is not enough: it does not say when to choose a multicycle path. So the agent goes back to the tree and searches again.",
+    "speak": "Here, the evidence check finds the first search is not enough: it does not say when to choose a multicycle path. So the agent goes back to the tree, and searches again."
+  },
+  {
+    "id": "second2",
+    "scene": "4 · A second question",
+    "caption": "This time the agent picks the AMD guides, searches several of them in one run, and returns the sections on false paths and multicycle paths.",
+    "speak": "This time the agent picks the A M D guides, searches several of them in one run, and returns the sections on false paths and multicycle paths."
+  },
+  {
+    "id": "lanes",
+    "scene": "5 · Three lanes",
+    "caption": "Reference documents are one of three lanes. A request to write code also searches the team's earlier designs, and an error report searches a collection of known errors and their fixes. The lanes run side by side, and if the evidence is not enough, the agent searches again.",
+    "speak": "Reference documents are one of three lanes. A request to write code also searches the team's earlier designs, and an error report searches a collection of known errors and their fixes. The lanes run side by side, and if the evidence is not enough, the agent searches again."
+  },
+  {
+    "id": "runs",
+    "scene": "6 · Runs",
+    "caption": "Every run is kept in the history with its full trace: each step's prompt, the model's reply, timing and tokens. Other programs call the same service through its API. The Hardware Agent uses it to look things up while it writes VHDL.",
+    "speak": "Every run is kept in the history with its full trace: each step's prompt, the model's reply, timing and tokens. Other programs call the same service through its A P I. The Hardware Agent uses it to look things up while it writes V H D L."
+  },
+  {
+    "id": "closing",
+    "scene": "Closing",
+    "caption": "Agentic Hardware RAG: LangGraph for the agent, FastAPI for the service, Docling for ingestion, and DeepEval to score retrieval on a golden dataset of 177 requests.",
+    "speak": "Agentic Hardware RAG: Lang Graph for the agent, Fast A P I for the service, Dockling for ingestion, and Deep Eval to score retrieval, on a golden dataset of one hundred and seventy seven requests."
+  }
+]

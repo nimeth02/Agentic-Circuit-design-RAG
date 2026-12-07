@@ -1,0 +1,1761 @@
+[
+  {
+    "name": "task-equalizer-rtl-short",
+    "input": "Write the synthesizable VHDL-93 RTL of entity 'equalizer' from the spec.\nThe block: A 9-tap complex-valued FIR equalizer for QPSK signals with an AXI4-Stream interface.",
+    "expected_output": "The team has an earlier design of this entity: a 9-tap complex-valued FIR equalizer for QPSK signals using fixed-point arithmetic. It processes one complex sample per clock cycle via AXI4-Stream, applying complex convolution to compensate for channel distortion.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [
+        "equalizer"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "A 9-tap complex-valued FIR equalizer for QPSK signals using fixed-point arithmetic. It processes one complex sample per clock cycle via AXI4-Stream, applying complex convolution to compensate for channel distortion."
+        }
+      ]
+    },
+    "comments": "The Hardware Agent's write request in short, without its JSON state. The request names entity 'equalizer', so the example is taken by rule."
+  },
+  {
+    "name": "task-demapper-rtl-write-agent-line",
+    "input": "Write the synthesizable VHDL-93 RTL of entity 'llr_demap16' from the specification. The block is a max-log soft demapper for 16-QAM: every 32-bit AXI4-Stream input word carries I and Q as signed 12-bit Q4.8 values and an unsigned 8-bit noise scale, and every 24-bit output word carries four signed 6-bit LLRs. It has to take backpressure on m_axis_tready without losing or repeating a symbol, pass one symbol per clock when it is not stalled, and keep the latency at 8 cycles or less at 100 MHz on a Zynq-7020.",
+    "expected_output": "The 32-bit input word packs I in bits 31:20, Q in bits 19:8 and ns in bits 7:0; I and Q are signed 12-bit Q4.8 and ns is unsigned 8-bit Q2.6. For each axis m_msb = 4*x when |x| <= 512 and m_lsb = 8*256 - 4*|x|; each metric is multiplied by ns (p = m * ns), rounded as r = (p + 4096) >>> 13 and saturated to [-32, +31] to give a signed 6-bit LLR. The earlier RTL keeps an 8-bit valid_pipe and moves the whole pipeline only when advance_i is '1', where advance_i <= m_axis_tready or not valid_pipe(7), and s_axis_tready is driven from that same advance_i. The output word is b3_s8 & b2_s8 & b1_s8 & b0_s8.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [
+        "demapper"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Packs input data as {I[11:0], Q[11:0], ns[7:0]} where I is bits 31:20, Q is bits 19:8, and ns is bits 7:0."
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "I and Q are signed 12-bit integers in Q4.8 format (value = int / 256)."
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "ns is an unsigned 8-bit integer in Q2.6 format (value = int / 64)."
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "If |x| <= 512 (TWO): m_msb = 4*x"
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "m_lsb = 8*256 - 4*|x|"
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "p = m * ns (signed 16 x unsigned 8 -> signed 24-bit product)"
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Computes r = (p + 4096) >>> 13 (round-half-up, arithmetic right shift)"
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Saturates r to range [-32, +31] to produce a signed 6-bit LLR."
+        },
+        {
+          "id": "example:demapper/src/llr_demap16.vhd",
+          "quote": "signal valid_pipe : std_logic_vector(7 downto 0) := (others => '0');"
+        },
+        {
+          "id": "example:demapper/src/llr_demap16.vhd",
+          "quote": "advance_i <= m_axis_tready or not valid_pipe(7);"
+        },
+        {
+          "id": "example:demapper/src/llr_demap16.vhd",
+          "quote": "s_axis_tready_i <= advance_i;"
+        },
+        {
+          "id": "example:demapper/src/llr_demap16.vhd",
+          "quote": "elsif advance_i = '1' then"
+        },
+        {
+          "id": "example:demapper/src/llr_demap16.vhd",
+          "quote": "m_axis_tdata <= std_logic_vector(b3_s8 & b2_s8 & b1_s8 & b0_s8);"
+        }
+      ]
+    },
+    "comments": "Tests the rule path of the examples lane: the request says entity 'llr_demap16', so the demapper example must be taken and its spec.json plus src/llr_demap16.vhd read. The equalizer and timing recovery examples are other blocks (FIR filter, Gardner loop) with no m_axis_tready backpressure, so they are not acceptable."
+  },
+  {
+    "name": "task-demapper-build-script-and-xdc",
+    "input": "Write the Vivado Tcl build script that runs synthesis and implementation for entity 'llr_demap16' on the Zynq-7020, together with its XDC timing constraints, and writes the utilization and timing summary reports.",
+    "expected_output": "The earlier build script reads src/llr_demap16.vhd and constraints/llr_demap16.xdc, runs synth_design -top llr_demap16 -part xc7z020clg400-1, and then opt_design, place_design and route_design. After that it writes impl_out/utilization.rpt, impl_out/timing_summary.rpt and the checkpoint impl_out/post_route.dcp. The XDC file constrains the 100 MHz clock with create_clock -period 10.000 -name aclk [get_ports aclk].",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [
+        "demapper"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "example:demapper/scripts/synth_impl.tcl",
+          "quote": "read_vhdl {src/llr_demap16.vhd}"
+        },
+        {
+          "id": "example:demapper/scripts/synth_impl.tcl",
+          "quote": "read_xdc {constraints/llr_demap16.xdc}"
+        },
+        {
+          "id": "example:demapper/scripts/synth_impl.tcl",
+          "quote": "synth_design -top llr_demap16 -part xc7z020clg400-1"
+        },
+        {
+          "id": "example:demapper/scripts/synth_impl.tcl",
+          "quote": "opt_design"
+        },
+        {
+          "id": "example:demapper/scripts/synth_impl.tcl",
+          "quote": "place_design"
+        },
+        {
+          "id": "example:demapper/scripts/synth_impl.tcl",
+          "quote": "route_design"
+        },
+        {
+          "id": "example:demapper/scripts/synth_impl.tcl",
+          "quote": "report_utilization -file impl_out/utilization.rpt"
+        },
+        {
+          "id": "example:demapper/scripts/synth_impl.tcl",
+          "quote": "report_timing_summary -file impl_out/timing_summary.rpt"
+        },
+        {
+          "id": "example:demapper/scripts/synth_impl.tcl",
+          "quote": "write_checkpoint -force impl_out/post_route.dcp"
+        },
+        {
+          "id": "example:demapper/constraints/llr_demap16.xdc",
+          "quote": "# 100 MHz clock (from spec)"
+        },
+        {
+          "id": "example:demapper/constraints/llr_demap16.xdc",
+          "quote": "create_clock -period 10.000 -name aclk [get_ports aclk]"
+        }
+      ]
+    },
+    "comments": "Tests target \"other\" with the entity named: the demapper example is taken by rule and all its files are read, of which scripts/synth_impl.tcl and constraints/llr_demap16.xdc hold the answer. The other two examples have a build script and an XDC of their own (not opened here), but they name other entities and files, so only demapper is expected."
+  },
+  {
+    "name": "task-16qam-soft-bits-testbench-by-description",
+    "input": "I need a VHDL-2008 testbench for a block that turns received 16-QAM points into soft bits. Each 32-bit AXI-Stream input word holds the in-phase and quadrature values (12 bits each, signed) and an 8-bit noise weight; some clocks later the block answers with a 24-bit word made of four 6-bit signed soft decisions, and the downstream ready can stall it. The testbench should replay the stimulus rows of test_vectors_in.csv, drive valid and ready as the file says, compare every output word that is really taken with test_vectors_out.csv, and end with a pass or fail line.",
+    "expected_output": "The earlier testbench opens test_vectors_in.csv and test_vectors_out.csv; in a first pass it reads all output rows and keeps those with m_axis_tvalid = 1 as the expected beats, and in a second pass it replays the input rows and checks every accepted output beat against exp_beats(k_exp). A beat counts as accepted when m_axis_tvalid and m_axis_tready are both '1' at the clock edge; the specification says the block does not drop or duplicate symbols when m_axis_tready is deasserted. It also checks that m_axis_tdata is stable while stalled, reports a deadlock when s_axis_tready has not risen after 64 edges, and drains the pipeline for 16 more cycles before it reports missing output beats. It ends with the note SIMULATION PASSED or SIMULATION FAILED.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [
+        "demapper"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "file_open(fin,  in_file,  \"test_vectors_in.csv\",  read_mode);"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "file_open(fout, out_file, \"test_vectors_out.csv\", read_mode);"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "-- Pass 1: read ALL outputs rows, keep rows with m_axis_tvalid = 1 as expected beats"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "-- Pass 2: replay inputs; check every accepted output beat against exp_beats(k_exp)"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "if dut_m_axis_tvalid = '1' and dut_m_axis_tready = '1' then"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "-- Check m_axis_tdata stability when stalled"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "if hold_edges >= 64 then"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "report \"cycle \" & integer'image(v_cycle) & \": s_axis_tready never rose (deadlock)\" severity error;"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "-- Drain pipeline: 16 more cycles with s_axis_tvalid = '0', m_axis_tready = '1'"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "report \"missing output beats: expected \" & integer'image(n_exp) & \" got \" & integer'image(k_exp) severity error;"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "report \"SIMULATION PASSED\" severity note;"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "report \"SIMULATION FAILED\" severity note;"
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Supports full backpressure: does not drop or duplicate symbols when m_axis_tready is deasserted."
+        }
+      ]
+    },
+    "comments": "Tests the choice of an example by description alone: no entity name and no folder name, and the words \"soft bits\", \"noise weight\" and \"soft decisions\" stand in for LLR, noise scale and demapper. Only the demapper example is a 16-QAM block with a 32-bit input word, a 24-bit word of four 6-bit values and an m_axis_tready port; the equalizer and timing recovery specs are QPSK blocks with 24-bit inputs and no downstream ready, so their testbenches (not opened here) are not listed as acceptable."
+  },
+  {
+    "name": "task-equalizer-tb-write-agent-line",
+    "input": "Write the VHDL-2008 testbench of entity 'equalizer' that replays test_vectors_in.csv and checks the outputs against test_vectors_out.csv. The block is a 9-tap complex FIR filter for QPSK samples with AXI4-Stream ports: the 24-bit s_axis_tdata and m_axis_tdata words carry I in bits 23:12 and Q in bits 11:0, each signed 12-bit Q1.11. It takes one sample per clock, s_axis_tready stays 1 after reset and there is no m_axis_tready port.",
+    "expected_output": "The earlier testbench of this entity reads an inputs file with the columns cycle, aclk, aresetn, s_axis_tvalid, s_axis_tdata and an outputs file (test_vectors_out.csv) with the columns cycle, s_axis_tready, m_axis_tvalid, m_axis_tdata; the aclk column is read and ignored because the clock process makes the clock. The rows of the outputs file with m_axis_tvalid = 1 are the expected beats, in order, and because there is no m_axis_tready port every edge with m_axis_tvalid = '1' is a beat whose m_axis_tdata is compared with the next expected beat. After the input rows it drains 16 more edges with no input beat, counts what never came, and reports SIMULATION PASSED or SIMULATION FAILED. In m_axis_tdata, bits 23:12 are I and bits 11:0 are Q, each signed 12-bit Q1.11.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [
+        "equalizer"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "example:equalizer/tb/equalizer_tb.vhd",
+          "quote": "-- inputs file columns: cycle, aclk, aresetn, s_axis_tvalid, s_axis_tdata"
+        },
+        {
+          "id": "example:equalizer/tb/equalizer_tb.vhd",
+          "quote": "-- outputs file columns: cycle, s_axis_tready, m_axis_tvalid, m_axis_tdata"
+        },
+        {
+          "id": "example:equalizer/tb/equalizer_tb.vhd",
+          "quote": "file_open(fout, out_file, \"test_vectors_out.csv\", read_mode);"
+        },
+        {
+          "id": "example:equalizer/tb/equalizer_tb.vhd",
+          "quote": "-- read and ignored: the clock process makes the clock"
+        },
+        {
+          "id": "example:equalizer/tb/equalizer_tb.vhd",
+          "quote": "-- m_axis_tvalid = 1 are the expected beats, in order"
+        },
+        {
+          "id": "example:equalizer/tb/equalizer_tb.vhd",
+          "quote": "-- no m_axis_tready port: every such edge is a beat"
+        },
+        {
+          "id": "example:equalizer/tb/equalizer_tb.vhd",
+          "quote": "if dut_m_axis_tdata /= exp_tdata(k_exp) then"
+        },
+        {
+          "id": "example:equalizer/tb/equalizer_tb.vhd",
+          "quote": "-- drain: 16 more edges with no input beat, then count what never came"
+        },
+        {
+          "id": "example:equalizer/tb/equalizer_tb.vhd",
+          "quote": "report \"SIMULATION PASSED\" severity note;"
+        },
+        {
+          "id": "example:equalizer/tb/equalizer_tb.vhd",
+          "quote": "report \"SIMULATION FAILED\" severity note;"
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Output data format: m_axis_tdata[23:12] is I (signed 12-bit Q1.11), m_axis_tdata[11:0] is Q (signed 12-bit Q1.11)."
+        }
+      ]
+    },
+    "comments": "Tests the rule pick of an example by entity 'equalizer' and the testbench part (spec.json + tb/equalizer_tb.vhd). The other two examples have a different entity, so with the entity named only equalizer is right."
+  },
+  {
+    "name": "task-equalizer-test-vectors-matlab",
+    "input": "Please write the MATLAB script that makes test_vectors_in.csv and test_vectors_out.csv for entity 'equalizer' (the 9-tap complex FIR filter with 24-bit AXI4-Stream I/Q words).",
+    "expected_output": "The earlier script is a golden model in which only h[3] = 1.0 is nonzero, so y[n] = x[n-3] exactly (a pure 3-cycle delay) and no saturation is needed. It uses N = 200, keeps aresetn = 0 for cycles 0..3, then sends 100 input beats, one per cycle, in cycles 4..103, packing I into s_axis_tdata[23:12] and Q into [11:0]. The input table has the columns cycle, aclk, aresetn, s_axis_tvalid, s_axis_tdata and the output table cycle, s_axis_tready, m_axis_tvalid, m_axis_tdata, and both are written with writetable to test_vectors_in.csv and test_vectors_out.csv. The expected output beat is written on the same row as the input beat that produced it, because the testbench compares beats in order.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "test_vectors",
+      "expected_sections": [],
+      "expected_examples": [
+        "equalizer"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "% Coefficients: h[3] = 1.0 (real 16384 in Q2.14, imag 0), all others 0."
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "% So y[n] = x[n-3] exactly (pure 3-cycle delay), no saturation needed."
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "N = 200;"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "% aresetn = 0 for cycles 0..3"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "% --- stimulus: 100 input beats, one per cycle, cycles 4..103 ---"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "% pack: s_axis_tdata[23:12] = I, [11:0] = Q"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "in_names  = {'cycle','aclk','aresetn','s_axis_tvalid','s_axis_tdata'};"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "out_names = {'cycle','s_axis_tready','m_axis_tvalid','m_axis_tdata'};"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "writetable(array2table(ins,  'VariableNames', in_names),  'test_vectors_in.csv');"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "writetable(array2table(outs, 'VariableNames', out_names), 'test_vectors_out.csv');"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "% Streaming design: expected output beat written on the SAME row as the"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "% input beat that produced it (testbench compares beats in order)."
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Input data format: s_axis_tdata[23:12] is I (signed 12-bit Q1.11), s_axis_tdata[11:0] is Q (signed 12-bit Q1.11)."
+        }
+      ]
+    },
+    "comments": "Tests target \"test_vectors\" (MATLAB script) with the entity named, so the example is taken by rule and spec.json + gen_test_vectors.m are read. timing recovery also has a .m script but models a different block, so it is not acceptable."
+  },
+  {
+    "name": "task-nine-tap-complex-fir-rtl-by-description",
+    "input": "I need synthesizable VHDL-93 RTL for the channel-compensation filter of our QPSK receiver: a nine-tap transversal filter with complex samples and constant complex taps, y[n] = h[0]x[n] + h[1]x[n-1] + ... + h[8]x[n-8]. Samples come in one per clock on an AXI-Stream slave as a 24-bit word (I in the top 12 bits, Q in the bottom 12, both signed Q1.11), the taps are signed 16-bit Q2.14 constants, and the result leaves in the same 24-bit packing, saturated, on an AXI-Stream master that has tvalid but no tready. The clock is 100 MHz on a Zynq-7020 and the reset is synchronous, active low. Please write the RTL.",
+    "expected_output": "The team's earlier design of this filter splits the input word with I in the high half and Q in the low half, has s_axis_tready always 1 after reset, and has no m_axis_tready port, so its pipeline rows move on every clock. It keeps the last nine samples side by side, reset to 0 and moved only when the row above holds a real sample (valid_pipe(0)), multiplies each tap as (a+jb)(c+jd) = (ac-bd) + j(ad+bc), adds the nine taps three at a time, and then forms the full sum plus HALF so that the later shift rounds to the nearest value. The output row shifts the sum back by C_F and THEN saturates to 12 bits; saturating before the shift, or cutting bits with a slice, is wrong. Coefficients are signed 16-bit Q2.14 with 1.0 represented as 16384, and m_axis_tvalid is bit 6 of the 7-bit valid_pipe register.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [
+        "equalizer"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "-- s1: split the input word. I is the HIGH half, Q the LOW half."
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "-- no m_axis_tready port: the rows move on EVERY clock"
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "-- s2: the last nine samples side by side: xK = x[n-K]. Reset to 0, and moved only when the"
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "-- row above holds a real sample (valid_pipe(0)), so a clock without input does not shift it."
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "-- s5: the nine taps added three at a time"
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "-- s6: the full sum of nine taps, plus HALF so that the shift in s7 rounds to the nearest value"
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "-- THEN saturate to 12 bits. Saturating before the shift, or cutting bits with a slice, is wrong."
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "y_i_s7 <= sat12(shift_right(acc_i_s6, C_F));"
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "signal valid_pipe : std_logic_vector(6 downto 0);"
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "m_axis_tvalid_i <= valid_pipe(6);"
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Complex multiplication follows: (a+jb)(c+jd) = (ac-bd) + j(ad+bc)."
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Throughput: One input sample per clock cycle (s_axis_tready is always 1 after reset)."
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Coefficients are fixed-point signed 16-bit Q2.14."
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Coefficient value 1.0 is represented as 16384 (0x4000) in the Q2.14 format."
+        }
+      ]
+    },
+    "comments": "No entity name and no folder name: the model must pick the example from its description (9-tap complex FIR for QPSK, AXI4-Stream, fixed point), worded here as a nine-tap transversal channel-compensation filter. timing recovery has the same 24-bit I/Q port layout but a different algorithm (Gardner TED, Farrow), and demapper is a 16-QAM soft demapper, so neither is acceptable in place of equalizer."
+  },
+  {
+    "name": "task-timing-recovery-rtl-agent-line",
+    "input": "Write the synthesizable VHDL-93 RTL of entity 'timing_recovery' from the specification (\"spec\" in the state below).",
+    "expected_output": "The specification describes symbol timing recovery for QPSK at 4 samples/symbol with a Gardner TED, a PI loop filter and a piecewise-parabolic Farrow interpolator. The NCO phase eta is modulo-1 and the strobe is asserted when eta_next < 0 after the decrement by W = 1/N + v; the earlier RTL computes eta_next := eta_r - (QUARTER + v_r) and adds ONE again on a strobe. The loop filter is acc = acc + K2 * e and v = K1 * e + acc with K1 = 2^-7 and K2 = 2^-15. s_axis_tready must be constantly 1 after reset (the RTL assigns '1' to it) and the RTL drives m_axis_tvalid from valid_pipe(9) and strobe_s10.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [
+        "timing recovery"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Symbol timing recovery for QPSK at 4 samples/symbol using Gardner TED, PI loop filter, and piecewise-parabolic Farrow interpolator."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "NCO phase eta is modulo-1. Strobe is asserted when eta_next < 0 after decrement by W = 1/N + v."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "PI loop filter: acc = acc + K2 * e; v = K1 * e + acc. K1 = 2^-7, K2 = 2^-15."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "s_axis_tready must be constantly 1 after reset."
+        },
+        {
+          "id": "example:timing recovery/src/timing_recovery.vhd",
+          "quote": "eta_next := eta_r - (QUARTER + v_r);"
+        },
+        {
+          "id": "example:timing recovery/src/timing_recovery.vhd",
+          "quote": "eta_next := eta_next + ONE;"
+        },
+        {
+          "id": "example:timing recovery/src/timing_recovery.vhd",
+          "quote": "s_axis_tready   <= '1';"
+        },
+        {
+          "id": "example:timing recovery/src/timing_recovery.vhd",
+          "quote": "m_axis_tvalid_i <= valid_pipe(9) and strobe_s10;"
+        }
+      ]
+    },
+    "comments": "Tests the rule path of the examples lane with the Hardware Agent's exact fixed line and no state: the request says entity 'timing_recovery', so the example \"timing recovery\" must be taken and its spec.json plus src/timing_recovery.vhd read. The other two examples (16-QAM demapper, FIR equalizer) hold nothing about an NCO, a strobe or a loop filter, so none is acceptable."
+  },
+  {
+    "name": "task-timing-recovery-testbench-file-vectors",
+    "input": "Can you write me a self-checking testbench for entity 'timing_recovery'? It should read the input vectors from a file and drive the block with them, compare every output symbol and the mu value on tuser with the expected values from a second file, and say at the end whether the run passed or failed.",
+    "expected_output": "The earlier testbench opens test_vectors_in.csv and test_vectors_out.csv with file_open in read_mode and first stores the expected output of the rows of the output file whose m_axis_tvalid is 1 (at most 1024 of them). Output beats are compared only from beat 64 on (SETTLE_BEATS), with a tolerance of 4 on the I and Q values (TOL_SYM) and of 16 on mu (TOL_MU). m_axis_tdata carries I in bits 23:12 and Q in bits 11:0, each signed 12-bit Q1.11, and m_axis_tuser carries mu as unsigned Q0.8. At the end it reports the number of mismatches and then SIMULATION PASSED or SIMULATION FAILED.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [
+        "timing recovery"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "file_open(fin,  in_file,  \"test_vectors_in.csv\",  read_mode);"
+        },
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "file_open(fout, out_file, \"test_vectors_out.csv\", read_mode);"
+        },
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "if v_m_axis_tvalid = 1 and n_exp < 1024 then"
+        },
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "constant SETTLE_BEATS : integer := 64;"
+        },
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "elsif k_exp >= SETTLE_BEATS then"
+        },
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "constant TOL_SYM : integer := 4;"
+        },
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "constant TOL_MU : integer := 16;"
+        },
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "if abs(got_i - exp_i) > TOL_SYM or abs(got_q - exp_q) > TOL_SYM then"
+        },
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "if d_mu > TOL_MU then"
+        },
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "report \"mismatches: \" & integer'image(errors) severity note;"
+        },
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "report \"SIMULATION PASSED\" severity note;"
+        },
+        {
+          "id": "example:timing recovery/tb/timing_recovery_tb.vhd",
+          "quote": "report \"SIMULATION FAILED\" severity note;"
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Output m_axis_tdata is 24 bits wide with layout: I = bits 23:12, Q = bits 11:0. Each component is signed 12-bit Q1.11, saturated."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Output m_axis_tuser is 8 bits wide representing mu as unsigned Q0.8, truncated (floor)."
+        }
+      ]
+    },
+    "comments": "Tests that a person's request for a file-driven self-checking testbench is seen as task / testbench and that the named entity takes the example \"timing recovery\", so that spec.json and tb/timing_recovery_tb.vhd are read. The equalizer testbench shares the CSV replay scaffolding but has no tuser check, settle beats or tolerances, so no other example is acceptable."
+  },
+  {
+    "name": "task-qpsk-symbol-synchroniser-rtl-by-description",
+    "input": "I need synthesizable VHDL-93 for the symbol synchroniser of a QPSK receiver. The matched-filtered baseband comes in oversampled by four on an AXI-Stream slave port, 24 bits per sample with the signed 12-bit in-phase part in the upper half and the quadrature part in the lower half, and the input is never stalled. Inside I want a closed loop: a modulo-1 phase counter that decides on which sample a symbol is due, a parabolic fractional-delay interpolator over four neighbouring samples that gives the value at that instant and at the point half a symbol before it, an error detector that multiplies the half-symbol value by the difference between this symbol and the previous one, and a proportional-plus-integral filter that steers the counter. The output is one complex symbol about every fourth clock, again 12 + 12 bits and saturated, with a valid flag and the fractional interval as 8 bits on a sideband signal; there is no backpressure from downstream. Clock is 100 MHz on a Zynq-7020.",
+    "expected_output": "The team's earlier design for this is a symbol timing recovery for QPSK at 4 samples/symbol with a Gardner TED, a PI loop filter and a piecewise-parabolic Farrow interpolator. Its interpolator is y = (v2*mu + v1)*mu + v0 with v2 = 0.5*(x[m+2]-x[m+1]-x[m]+x[m-1]), v1 = -0.5*x[m+2]+1.5*x[m+1]-0.5*x[m]-0.5*x[m-1] and v0 = x[m], and the timing error is e = Re{ y_mid * conj(y_sym - y_prev) }, which the RTL forms from the difference d_i_s8 of the symbol and the previous symbol multiplied by the midpoint value (pr_i_s9 <= ymid_i_s8 * d_i_s8). m_axis_tdata holds I in bits 23:12 and Q in bits 11:0, each signed 12-bit Q1.11 and saturated (the RTL uses sat12), and m_axis_tuser carries mu as unsigned Q0.8, driven in the RTL by mu_s10(MU_F-1 downto MU_F-8). The downstream interface is always ready, so there is no m_axis_tready port.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [
+        "timing recovery"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Symbol timing recovery for QPSK at 4 samples/symbol using Gardner TED, PI loop filter, and piecewise-parabolic Farrow interpolator. Recovers one complex symbol per estimated optimum sampling instant from a continuous matched-filtered sample stream."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Piecewise-parabolic Farrow interpolator with alpha = 1/2: v2 = 0.5*(x[m+2]-x[m+1]-x[m]+x[m-1]); v1 = -0.5*x[m+2]+1.5*x[m+1]-0.5*x[m]-0.5*x[m-1]; v0 = x[m]; y = (v2*mu + v1)*mu + v0."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Gardner timing error: e = Re{ y_mid * conj(y_sym - y_prev) }."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Output m_axis_tdata is 24 bits wide with layout: I = bits 23:12, Q = bits 11:0. Each component is signed 12-bit Q1.11, saturated."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Output m_axis_tuser is 8 bits wide representing mu as unsigned Q0.8, truncated (floor)."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Downstream interface is always ready (no m_axis_tready port)."
+        },
+        {
+          "id": "example:timing recovery/src/timing_recovery.vhd",
+          "quote": "d_i_s8    <= resize(ysym_i_s7, D_W) - resize(yprev_i_r, D_W);"
+        },
+        {
+          "id": "example:timing recovery/src/timing_recovery.vhd",
+          "quote": "pr_i_s9   <= ymid_i_s8 * d_i_s8;"
+        },
+        {
+          "id": "example:timing recovery/src/timing_recovery.vhd",
+          "quote": "ysym_i_s8 <= sat12(ysym_i_s7);"
+        },
+        {
+          "id": "example:timing recovery/src/timing_recovery.vhd",
+          "quote": "m_axis_tuser    <= std_logic_vector(mu_s10(MU_F-1 downto MU_F-8));"
+        }
+      ]
+    },
+    "comments": "Tests the model path of the examples lane: no entity name, no folder name and none of the card's key words (timing recovery, Gardner, Farrow, TED, PI), only a description in the user's own words, so the example must be chosen by its description. The equalizer is the likely wrong pick (also QPSK, the same 24-bit I/Q AXI-Stream layout) but it is a plain FIR filter with no loop, interpolator or strobe, so it is not acceptable; the demapper is 16-QAM soft bits and does not fit."
+  },
+  {
+    "name": "task-related-qam64-softbit-testbench",
+    "input": "Write a VHDL-2008 testbench for our new 64-QAM max-log soft-bit unit, entity 'qam64_softbits'. It has an AXI4-Stream slave with 32-bit s_axis_tdata = {I[11:0], Q[11:0], ns[7:0]} and an AXI4-Stream master with 36-bit m_axis_tdata carrying six signed 6-bit LLRs, with m_axis_tready backpressure; clock aclk at 100 MHz, synchronous active-low aresetn. The testbench must replay test_vectors_in.csv (it has an m_axis_tready column too), check every output word the sink really accepts against test_vectors_out.csv in order, and flag the DUT if the output word changes while the sink is stalling it.",
+    "expected_output": "The team's earlier 16-QAM max-log soft demapper has the same kind of interface: the same {I[11:0], Q[11:0], ns[7:0]} input word and full backpressure through m_axis_tready. Its testbench reads all rows of the outputs file and keeps those with m_axis_tvalid = 1 as the expected beats, then replays the inputs rows, which carry an m_axis_tready column, and checks every accepted output beat (m_axis_tvalid and m_axis_tready both 1) against them. It also reports an error when m_axis_tdata changes while stalled, and it drains the pipeline for 16 more cycles with m_axis_tready = '1'.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [
+        "demapper"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "A 16-QAM soft demapper using the max-log approximation."
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Packs input data as {I[11:0], Q[11:0], ns[7:0]} where I is bits 31:20, Q is bits 19:8, and ns is bits 7:0."
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Supports full backpressure: does not drop or duplicate symbols when m_axis_tready is deasserted."
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "Pass 1: read ALL outputs rows, keep rows with m_axis_tvalid = 1 as expected beats"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "Pass 2: replay inputs; check every accepted output beat against exp_beats(k_exp)"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "read(li, v_cycle); read(li, v_aclk); read(li, v_aresetn); read(li, v_s_axis_tvalid); read_wide(li, v_s_axis_tdata); read(li, v_m_axis_tready);"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "if dut_m_axis_tvalid = '1' and dut_m_axis_tready = '1' then"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "m_axis_tdata changed while stalled"
+        },
+        {
+          "id": "example:demapper/tb/llr_demap16_tb.vhd",
+          "quote": "Drain pipeline: 16 more cycles with s_axis_tvalid = '0', m_axis_tready = '1'"
+        }
+      ]
+    },
+    "comments": "Tests that the examples lane finds the closest relative for a block the team has not built (64-QAM instead of 16-QAM) when neither the entity nor the folder name is in the request. The demapper is right because it is the same algorithm family and its testbench is the only one of the three that drives m_axis_tready from the vectors and checks the stalled output word."
+  },
+  {
+    "name": "task-related-rrc-receive-filter-rtl",
+    "input": "Write the synthesizable VHDL-93 RTL of a root-raised-cosine receive filter, entity 'rrc_rx_fir'. 33 taps with real coefficients (roll-off 0.35, span 8 symbols, 4 samples per symbol), hard-coded as signed 16-bit Q1.15 constants. Input is complex baseband on AXI4-Stream: s_axis_tdata[23:12] = I and s_axis_tdata[11:0] = Q, both signed 12-bit Q1.11, one sample per clock, s_axis_tready always high, and there is no m_axis_tready. The same real taps filter I and Q; round the sum to nearest and saturate each component back to 12 bits. Synchronous active-low reset aresetn, 100 MHz on xc7z020clg400-1.",
+    "expected_output": "The team's earlier 9-tap complex FIR filter, y[n] = sum of h[k] * x[n-k], uses the same sample word (I in bits 23:12, Q in bits 11:0, signed 12-bit Q1.11), signed 16-bit Q2.14 coefficients, and a stream where s_axis_tready is always 1 and there is no m_axis_tready port. Its RTL keeps the last nine samples side by side, adds the nine taps three at a time, adds HALF to the full sum so that the shift rounds to the nearest value, and saturates to 12 bits only after the shift.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [
+        "equalizer"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Implement a 9-tap complex FIR filter: y[n] = sum_{k=0}^{8} h[k] * x[n-k]."
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Input data format: s_axis_tdata[23:12] is I (signed 12-bit Q1.11), s_axis_tdata[11:0] is Q (signed 12-bit Q1.11)."
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Coefficients are fixed-point signed 16-bit Q2.14."
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Throughput: One input sample per clock cycle (s_axis_tready is always 1 after reset)."
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "no m_axis_tready port: the rows move on EVERY clock"
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "s2: the last nine samples side by side: xK = x[n-K]."
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "s5: the nine taps added three at a time"
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "s6: the full sum of nine taps, plus HALF so that the shift in s7 rounds to the nearest value"
+        },
+        {
+          "id": "example:equalizer/src/equalizer.vhd",
+          "quote": "THEN saturate to 12 bits. Saturating before the shift, or cutting bits with a slice, is wrong."
+        }
+      ]
+    },
+    "comments": "Tests the closest relative for a FIR filter of another length with real coefficients, asked for without the word equalizer. The equalizer is right because it is the only fixed-coefficient FIR of the team (delay line, products, adder tree, round, saturate, same I/Q word); the timing recovery card only mentions a matched-filtered input and RRC as an assumption and holds no such filter, so it is a distractor, not an acceptable example."
+  },
+  {
+    "name": "task-related-mm-symbol-synchronizer-rtl",
+    "input": "Write the synthesizable VHDL-93 RTL of a symbol synchronizer for a QPSK receiver, entity 'sym_sync_mm'. Input: matched-filtered complex samples at 2 samples per symbol on AXI4-Stream (s_axis_tdata 32 bits, I = bits 31:16, Q = bits 15:0, signed Q1.15, s_axis_tready tied high). A 4-point cubic Lagrange interpolator in Farrow form computes the symbol at the fractional interval mu; a Mueller and Muller detector on the sign decisions, e = Re{ conj(a[k-1])*y[k] - conj(a[k])*y[k-1] }, feeds a proportional-plus-integral loop filter (K1 = 2^-6, K2 = 2^-13) that steers a modulo-1 NCO. Output one symbol per NCO underflow on m_axis (tvalid and 32-bit tdata, no tready) with mu as unsigned Q0.8 on an 8-bit m_axis_tuser. 100 MHz on xc7z020clg400-1, synchronous active-low aresetn.",
+    "expected_output": "The team's earlier design is a symbol timing recovery for QPSK at 4 samples/symbol with a Gardner TED, a PI loop filter and a piecewise-parabolic Farrow interpolator, built as a fixed loop evaluated once per input sample: NCO phase update, strobe detection, Farrow interpolation, TED calculation, PI loop filter update and state updates. Its NCO phase eta is modulo-1, the strobe is asserted when eta_next < 0 after the decrement by W = 1/N + v, and mu is taken from eta before the decrement and goes out on m_axis_tuser as unsigned Q0.8. The loop filter is acc = acc + K2 * e; v = K1 * e + acc, and the Farrow polynomial is evaluated as y = (v2*mu + v1)*mu + v0. The specification says eta needs enough fractional bits that K2 * e is not rounded to zero, and the RTL declares the constant ETA_F = 30.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [
+        "timing recovery"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Symbol timing recovery for QPSK at 4 samples/symbol using Gardner TED, PI loop filter, and piecewise-parabolic Farrow interpolator."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "The design implements a fixed loop structure evaluated once per input sample: NCO phase update, strobe detection, Farrow interpolation for symbol and midpoint, Gardner TED calculation, PI loop filter update, and state updates."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "NCO phase eta is modulo-1. Strobe is asserted when eta_next < 0 after decrement by W = 1/N + v."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "On strobe: mu = clamp(eta * N, 0, 1) using eta BEFORE decrement."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "PI loop filter: acc = acc + K2 * e; v = K1 * e + acc."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "v0 = x[m]; y = (v2*mu + v1)*mu + v0."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Output m_axis_tuser is 8 bits wide representing mu as unsigned Q0.8, truncated (floor)."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "eta needs enough fractional bits that K2 * e is not rounded to zero."
+        },
+        {
+          "id": "example:timing recovery/src/timing_recovery.vhd",
+          "quote": "constant ETA_F   : integer := 30;"
+        },
+        {
+          "id": "example:timing recovery/src/timing_recovery.vhd",
+          "quote": "eta_next := eta_r - (QUARTER + v_r);"
+        }
+      ]
+    },
+    "comments": "Tests the closest relative for a timing loop with another detector (Mueller and Muller), another interpolator (cubic Lagrange) and another oversampling rate, asked for as a 'symbol synchronizer' without the folder name. The timing recovery example is right because it has the same loop structure (modulo-1 NCO with strobe, mu, Farrow in Horner form, PI loop filter, mu on tuser); the other two designs have no feedback loop."
+  },
+  {
+    "name": "task-unrelated-uart-transmitter-rtl",
+    "input": "Write the synthesizable VHDL-93 RTL of a UART transmitter, entity 'uart_tx'. Frame format 8N1: 8 data bits sent LSB first, no parity, one stop bit. 115200 baud made from a 100 MHz clock with a generic for the divider. Ports: clk, rst_n (synchronous, active low), tx_data (8 bits), tx_start (one-clock pulse that loads the byte), tx_busy (high from the start bit to the end of the stop bit) and the serial line txd, which idles high.",
+    "expected_output": "The team has no earlier design that does a similar job: its three earlier designs are a 16-QAM soft demapper, a 9-tap FIR equalizer and a QPSK symbol timing recovery, and none of them is a UART or any other serial-line transmitter. There is no example to reuse for this request, and no reference section is about a UART.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [
+        "examples"
+      ],
+      "answerable": false,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": []
+    },
+    "comments": "Tests that the examples lane returns nothing for a block unrelated to the three designs: the right result of the examples lane is \"no example\". The three examples are all DSP stream blocks and share only the 100 MHz clock with it; the reference documents hold no UART text either, so answerable is false and whatever general VHDL sections the reference lane reads are not scored."
+  },
+  {
+    "name": "task-unrelated-seven-segment-driver-rtl",
+    "input": "I need the VHDL RTL (entity and architecture) of a 4-digit multiplexed seven-segment display driver for our Zynq-7020 board (xc7z020clg400-1, 100 MHz clock). Inputs: a 16-bit value shown as four hex digits and a 4-bit decimal-point mask. Outputs: seg[6:0] and dp, active low, and an[3:0] digit enables, active low, with one digit lit at a time and a refresh of about 1 kHz per digit made by a counter from the 100 MHz clock. Synchronous active-low reset.",
+    "expected_output": "The team has no earlier design that does a similar job: its three earlier designs are a 16-QAM soft demapper, a 9-tap FIR equalizer and a QPSK symbol timing recovery, and none of them drives a display or multiplexes digits. There is no example to reuse for this request, and no reference section is about a seven-segment display.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [
+        "examples"
+      ],
+      "answerable": false,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": []
+    },
+    "comments": "Tests that the examples lane returns nothing when only the board matches: the right result of the examples lane is \"no example\". The request names the same part and clock (xc7z020clg400-1, 100 MHz) as the demapper card, which is a deliberate distractor; a shared target device does not make a soft demapper useful for a display driver. The reference documents hold no seven-segment text either, so answerable is false and whatever general VHDL sections the reference lane reads are not scored."
+  },
+  {
+    "name": "task-timing-recovery-test-vectors-matlab",
+    "input": "I need the MATLAB script that generates test_vectors_in.csv and test_vectors_out.csv for entity 'timing_recovery'. Please write it.",
+    "expected_output": "The script builds a clean stimulus of 200 QPSK symbols at 4 samples per symbol (no noise, no sample-rate error, no fractional start offset), holds aresetn at 0 for cycles 0 to 3, and packs each 24-bit input word with I in bits 23:12 and Q in bits 11:0, each component signed 12-bit Q1.11. The model strobes when eta_next < 0 after the decrement by W = 1/N + v, takes mu from eta before the decrement, computes the Gardner error e = Re{ y_mid * conj(y_sym - y_prev) } and updates the PI loop filter acc = acc + K2 * e, v = K1 * e + acc with K1 = 2^-7 and K2 = 2^-15. m_axis_tuser carries mu as unsigned Q0.8, truncated. The rows are written with writetable to test_vectors_in.csv (columns cycle, aclk, aresetn, s_axis_tvalid, s_axis_tdata) and test_vectors_out.csv (columns cycle, s_axis_tready, m_axis_tvalid, m_axis_tdata, m_axis_tuser).",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "test_vectors",
+      "expected_sections": [],
+      "expected_examples": [
+        "timing recovery"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Symbol timing recovery for QPSK at 4 samples/symbol using Gardner TED, PI loop filter, and piecewise-parabolic Farrow interpolator."
+        },
+        {
+          "id": "example:timing recovery/gen_test_vectors.m",
+          "quote": "rule: no noise, no sample-rate error, no fractional start offset."
+        },
+        {
+          "id": "example:timing recovery/gen_test_vectors.m",
+          "quote": "nsym = 200;                                   % at least 200 symbols"
+        },
+        {
+          "id": "example:timing recovery/gen_test_vectors.m",
+          "quote": "p = [0.25, 0.75, 0.75, 0.25];                 % one symbol = these 4 samples"
+        },
+        {
+          "id": "example:timing recovery/gen_test_vectors.m",
+          "quote": "Nreset = 4;                                   % aresetn = 0 for c = 0..3"
+        },
+        {
+          "id": "example:timing recovery/gen_test_vectors.m",
+          "quote": "tdata_in = mod(xIc, 2^12) * 2^12 + mod(xQc, 2^12);   % I bits 23:12, Q bits 11:0"
+        },
+        {
+          "id": "example:timing recovery/gen_test_vectors.m",
+          "quote": "in_names  = {'cycle','aclk','aresetn','s_axis_tvalid','s_axis_tdata'};"
+        },
+        {
+          "id": "example:timing recovery/gen_test_vectors.m",
+          "quote": "out_names = {'cycle','s_axis_tready','m_axis_tvalid','m_axis_tdata','m_axis_tuser'};"
+        },
+        {
+          "id": "example:timing recovery/gen_test_vectors.m",
+          "quote": "writetable(array2table(ins,  'VariableNames', in_names),  'test_vectors_in.csv');"
+        },
+        {
+          "id": "example:timing recovery/gen_test_vectors.m",
+          "quote": "writetable(array2table(outs, 'VariableNames', out_names), 'test_vectors_out.csv');"
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Input s_axis_tdata is 24 bits wide with layout: I = bits 23:12, Q = bits 11:0. Each component is signed 12-bit Q1.11 (value = int / 2048)."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "NCO phase eta is modulo-1. Strobe is asserted when eta_next < 0 after decrement by W = 1/N + v."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "On strobe: mu = clamp(eta * N, 0, 1) using eta BEFORE decrement. Base point m = n - 2."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Gardner timing error: e = Re{ y_mid * conj(y_sym - y_prev) }."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "PI loop filter: acc = acc + K2 * e; v = K1 * e + acc. K1 = 2^-7, K2 = 2^-15."
+        },
+        {
+          "id": "example:timing recovery/spec.json",
+          "quote": "Output m_axis_tuser is 8 bits wide representing mu as unsigned Q0.8, truncated (floor)."
+        }
+      ]
+    },
+    "comments": "Tests the entity rule of the examples lane with target test_vectors: entity 'timing_recovery' is named, so the example \"timing recovery\" is taken by rule and its spec.json plus gen_test_vectors.m are read. Those two files hold the stimulus, the word layout, the loop model and the CSV columns the script writer needs."
+  },
+  {
+    "name": "task-demapper-test-vectors-matlab-spec-only",
+    "input": "Write the MATLAB golden model script that produces test_vectors_in.csv and test_vectors_out.csv for entity 'llr_demap16'.",
+    "expected_output": "The 32-bit input word packs I in bits 31:20, Q in bits 19:8 and ns in bits 7:0, where I and Q are signed 12-bit integers in Q4.8 format (value = int / 256) and ns is an unsigned 8-bit integer in Q2.6 format (value = int / 64). For each axis the metrics are m_msb = 4*x if |x| <= 512, else 8*x - 8*256 if x > 0, else 8*x + 8*256, and m_lsb = 8*256 - 4*|x|. Each of the four metrics gives p = m * ns and r = (p + 4096) >>> 13 (round-half-up, arithmetic right shift), and r is saturated to [-32, +31] as a signed 6-bit LLR. The 24-bit output word packs b3 in bits 23:18, b2 in bits 17:12, b1 in bits 11:6 and b0 in bits 5:0, with b3 = Q msb, b2 = I msb, b1 = Q lsb and b0 = I lsb.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "test_vectors",
+      "expected_sections": [],
+      "expected_examples": [
+        "demapper"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [
+        "equalizer"
+      ],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Packs input data as {I[11:0], Q[11:0], ns[7:0]} where I is bits 31:20, Q is bits 19:8, and ns is bits 7:0."
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "I and Q are signed 12-bit integers in Q4.8 format (value = int / 256)."
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "ns is an unsigned 8-bit integer in Q2.6 format (value = int / 64)."
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Bit order: b3 = Q msb, b2 = I msb, b1 = Q lsb, b0 = I lsb."
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "If |x| <= 512 (TWO): m_msb = 4*x"
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Else if x > 0: m_msb = 8*x - 8*256 (ONE)"
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Else: m_msb = 8*x + 8*256 (ONE)"
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "m_lsb = 8*256 - 4*|x|"
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "For each of the four metrics m, computes: p = m * ns (signed 16 x unsigned 8 -> signed 24-bit product)"
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Computes r = (p + 4096) >>> 13 (round-half-up, arithmetic right shift)"
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Saturates r to range [-32, +31] to produce a signed 6-bit LLR."
+        },
+        {
+          "id": "example:demapper/spec.json",
+          "quote": "Packs output data as {b3[5:0], b2[5:0], b1[5:0], b0[5:0]} where b3 is bits 23:18, b2 is bits 17:12, b1 is bits 11:6, and b0 is bits 5:0."
+        }
+      ]
+    },
+    "comments": "Entity 'llr_demap16' is named, so the example \"demapper\" is taken by rule; this example has NO .m script, so for target test_vectors only its spec.json is read, and the expected output is the word layouts, number formats and formulas that stand there. \"equalizer\" is listed as acceptable because the demapper spec says nothing about the CSV files, and the equalizer script is the closest pattern for them (a feed-forward stream block with one output beat per input beat: column names, reset rows, mod() packing, writetable); note it has no m_axis_tready column, which the demapper needs."
+  },
+  {
+    "name": "task-nine-tap-complex-fir-reference-model-by-description",
+    "input": "Write a MATLAB reference model that writes the two CSV vector files (test_vectors_in.csv and test_vectors_out.csv) for our nine-tap FIR filter with complex coefficients, the one that undoes channel distortion on a QPSK sample stream. It takes one I/Q sample per clock over AXI4-Stream and all arithmetic is fixed point.",
+    "expected_output": "The block is a 9-tap complex FIR filter, y[n] = sum_{k=0}^{8} h[k] * x[n-k], with signed 16-bit Q2.14 coefficients of which only h[3] = 1.0 (0x4000) is not zero, so the model output is y[n] = x[n-3], a pure 3-cycle delay. Input and output words are 24 bits with I in bits 23:12 and Q in bits 11:0, each signed 12-bit Q1.11, packed in the script as mod(I, 4096) * 2^12 + mod(Q, 4096), and the output must be saturated to signed 12-bit Q1.11. The script runs 200 cycles with aresetn = 0 for cycles 0..3 and 100 input beats on cycles 4..103, and writes the expected output beat on the same row as the input beat that produced it. It writes test_vectors_in.csv (columns cycle, aclk, aresetn, s_axis_tvalid, s_axis_tdata) and test_vectors_out.csv (columns cycle, s_axis_tready, m_axis_tvalid, m_axis_tdata) with writetable.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "test_vectors",
+      "expected_sections": [],
+      "expected_examples": [
+        "equalizer"
+      ],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Implement a 9-tap complex FIR filter: y[n] = sum_{k=0}^{8} h[k] * x[n-k]."
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Coefficients are fixed-point signed 16-bit Q2.14. Hard-coded values: h[0]=0, h[1]=0, h[2]=0, h[3]=1.0 (0x4000), h[4]=0, h[5]=0, h[6]=0, h[7]=0, h[8]=0. All imaginary parts are 0."
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Input data format: s_axis_tdata[23:12] is I (signed 12-bit Q1.11), s_axis_tdata[11:0] is Q (signed 12-bit Q1.11)."
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Output data format: m_axis_tdata[23:12] is I (signed 12-bit Q1.11), m_axis_tdata[11:0] is Q (signed 12-bit Q1.11)."
+        },
+        {
+          "id": "example:equalizer/spec.json",
+          "quote": "Output must be saturated to signed 12-bit Q1.11."
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "So y[n] = x[n-3] exactly (pure 3-cycle delay), no saturation needed."
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "Streaming design: expected output beat written on the SAME row as the"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "input beat that produced it (testbench compares beats in order)."
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "N = 200;                       % total cycles"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "rst_cycles = 4;                % aresetn = 0 for cycles 0..3"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "stimulus: 100 input beats, one per cycle, cycles 4..103"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "tdata = mod(I, 4096) * 2^12 + mod(Q, 4096);"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "in_names  = {'cycle','aclk','aresetn','s_axis_tvalid','s_axis_tdata'};"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "out_names = {'cycle','s_axis_tready','m_axis_tvalid','m_axis_tdata'};"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "writetable(array2table(ins,  'VariableNames', in_names),  'test_vectors_in.csv');"
+        },
+        {
+          "id": "example:equalizer/gen_test_vectors.m",
+          "quote": "writetable(array2table(outs, 'VariableNames', out_names), 'test_vectors_out.csv');"
+        }
+      ]
+    },
+    "comments": "No entity name, no folder name and not the word of the block's name: the service must choose the example from its card description (\"9-tap complex-valued FIR ... for QPSK ... AXI4-Stream ... channel distortion\") and tell it apart from \"timing recovery\", which shares the QPSK stream and the 24-bit I/Q word. Its spec.json and gen_test_vectors.m hold the filter equation, the coefficients, the word layout and the CSV columns."
+  },
+  {
+    "name": "task-ug901-register-sync-clear-clock-enable",
+    "input": "Write a VHDL 8-bit register clocked on the rising edge, with an active-high synchronous clear and an active-high clock enable.",
+    "expected_output": "The synthesis guide's VHDL template for this (registers_1.vhd) is a flip-flop with a rising-edge clock, an active-high synchronous clear and an active-high clock enable, whose ports d_in and dout are std_logic_vector(7 downto 0). It uses one process with only clk in the sensitivity list and tests rising_edge(clk). Inside the clock edge, clr = '1' is tested first and loads \"00000000\" into dout; the elsif branch ce = '1' loads d_in into dout.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [
+        "equalizer",
+        "timing recovery"
+      ],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "Filename: registers_1.vhd"
+        },
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "-- Rising-edge Clock"
+        },
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "-- Active-high Synchronous Clear"
+        },
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "-- Active-high Clock Enable"
+        },
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "d_in : in std_logic_vector(7 downto 0);"
+        },
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "dout : out std_logic_vector(7 downto 0)"
+        },
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "process(clk) is"
+        },
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "if rising_edge(clk) then"
+        },
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "if clr = '1' then"
+        },
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "dout <= \"00000000\";"
+        },
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "elsif ce = '1' then"
+        },
+        {
+          "id": "AMD_UG901/flip_flop_registers_with_rising_edge_clock_codin",
+          "quote": "dout <= d_in;"
+        }
+      ]
+    },
+    "comments": "Tests that a plain register request (title words register, rising edge, VHDL) reaches the VHDL register coding example of the synthesis guide, not the Verilog twin beside it. No section is acceptable instead: the flip-flop coding guidelines and the UG949 reset-before-enable rule are related but hold no template. Equalizer and timing recovery are acceptable examples because both contain 'if rst = '1' ... elsif advance = '1'' inside rising_edge(aclk); the ideal is no example."
+  },
+  {
+    "name": "task-ug901-simple-dual-port-bram-one-clock-agent",
+    "input": "Write the synthesizable VHDL-93 RTL of entity 'sample_buffer' from the specification. The block is a simple dual-port block RAM with a single clock, 1024 words of 16 bits: port A writes when its enable and write enable are high, port B reads into a registered output when its enable is high.",
+    "expected_output": "The guide's VHDL template (simple_dual_one_clock.vhd) is a simple dual-port block RAM with one clock, modelled with a shared variable. The memory is declared as type ram_type is array (1023 downto 0) of std_logic_vector(15 downto 0) and as shared variable RAM : ram_type. On the rising clock edge the write RAM(conv_integer(addra)) := dia is done when ena and wea are '1', and the read dob <= RAM(conv_integer(addrb)) is done when enb is '1'.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd",
+          "quote": "Filename: simple_dual_one_clock.vhd"
+        },
+        {
+          "id": "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd",
+          "quote": "-- Simple Dual-Port Block RAM with One Clock"
+        },
+        {
+          "id": "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd",
+          "quote": "-- Correct Modelization with a Shared Variable"
+        },
+        {
+          "id": "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd",
+          "quote": "type ram_type is array (1023 downto 0) of std_logic_vector(15 downto 0);"
+        },
+        {
+          "id": "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd",
+          "quote": "shared variable RAM : ram_type;"
+        },
+        {
+          "id": "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd",
+          "quote": "if rising_edge(clk) then"
+        },
+        {
+          "id": "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd",
+          "quote": "if ena = '1' then"
+        },
+        {
+          "id": "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd",
+          "quote": "if wea = '1' then"
+        },
+        {
+          "id": "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd",
+          "quote": "RAM(conv_integer(addra)) := dia;"
+        },
+        {
+          "id": "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd",
+          "quote": "if enb = '1' then"
+        },
+        {
+          "id": "AMD_UG901/simple_dual_port_block_ram_with_single_clock_vhd",
+          "quote": "dob <= RAM(conv_integer(addrb));"
+        }
+      ]
+    },
+    "comments": "Agent wording with the title words (simple dual-port block RAM, single clock); the retrieval must pick the VHDL single-clock example among many sibling RAM examples (Verilog twin, dual clocks, true dual-port, asymmetric, 3D, record). The dual-clocks VHDL sibling is not acceptable: it is the two-clock variant and the request names a single clock; the Verilog twin is not, since the request names VHDL-93. None of the three team designs holds a RAM."
+  },
+  {
+    "name": "task-ug901-constant-table-in-block-ram",
+    "input": "Write me the VHDL for a lookup table of 64 fixed 20-bit words: the address goes in and the word comes out on the next clock edge when an enable is high. The table must end up in a block RAM, not in LUTs.",
+    "expected_output": "The guide's VHDL template for this (roms_1.vhd, ROM inference on an array) declares type rom_type is array (63 downto 0) of std_logic_vector(19 downto 0) and a signal ROM of that type that is initialised with the constant words. The attribute rom_style is declared as a string and set to \"block\" on the signal ROM. The read is registered: on the rising clock edge, when en = '1', data <= ROM(conv_integer(addr)).",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG901/rom_inference_on_an_array_vhdl"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG901/rom_inference_on_an_array_vhdl",
+          "quote": "Filename: roms_1.vhd"
+        },
+        {
+          "id": "AMD_UG901/rom_inference_on_an_array_vhdl",
+          "quote": "-- ROM Inference on array"
+        },
+        {
+          "id": "AMD_UG901/rom_inference_on_an_array_vhdl",
+          "quote": "type rom_type is array (63 downto 0) of std_logic_vector(19 downto 0);"
+        },
+        {
+          "id": "AMD_UG901/rom_inference_on_an_array_vhdl",
+          "quote": "signal ROM : rom_type := (X\"0200A\", X\"00300\", X\"08101\", X\"04000\", X\"08601\","
+        },
+        {
+          "id": "AMD_UG901/rom_inference_on_an_array_vhdl",
+          "quote": "attribute rom_style : string;"
+        },
+        {
+          "id": "AMD_UG901/rom_inference_on_an_array_vhdl",
+          "quote": "attribute rom_style of ROM : signal is \"block\";"
+        },
+        {
+          "id": "AMD_UG901/rom_inference_on_an_array_vhdl",
+          "quote": "if rising_edge(clk) then"
+        },
+        {
+          "id": "AMD_UG901/rom_inference_on_an_array_vhdl",
+          "quote": "if (en = '1') then"
+        },
+        {
+          "id": "AMD_UG901/rom_inference_on_an_array_vhdl",
+          "quote": "data <= ROM(conv_integer(addr));"
+        }
+      ]
+    },
+    "comments": "The request never says ROM: the retrieval must map 'lookup table of fixed words in a block RAM' to the VHDL ROM coding example, whose own text holds the array type, the initialised signal, the rom_style \"block\" attribute and the registered read with enable. The ROM chapter introduction, the ROM_STYLE attribute section and its VHDL syntax example are related but each holds only a part, so none is acceptable instead; the Verilog ROM example is not acceptable because the request names VHDL. No team design holds a ROM."
+  },
+  {
+    "name": "task-ug901-addressable-delay-chain-agent",
+    "input": "Write the synthesizable VHDL-93 RTL of entity 'var_delay' from the specification. The block is a 1-bit delay chain of at most 32 stages that advances when a clock enable is high; a 5-bit select input chooses, while the circuit runs, the stage the output is taken from.",
+    "expected_output": "The guide's VHDL template for this is the 32-bit dynamic shift register, with generics DEPTH := 32 and SEL_WIDTH := 5 and an address port A of SEL_WIDTH bits. The chain is a signal of type SRL_ARRAY, an array (DEPTH - 1 downto 0) of std_logic, that is shifted on the rising clock edge when CE = '1' by SRL_SIG <= SRL_SIG(DEPTH - 2 downto 0) & SI. The output takes the stage selected by the address: DO <= SRL_SIG(conv_integer(A)).",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG901/32_bit_dynamic_shift_registers_coding_vhdl_examp"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG974/srlc32e"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG901/32_bit_dynamic_shift_registers_coding_vhdl_examp",
+          "quote": "-- 32-bit dynamic shift register."
+        },
+        {
+          "id": "AMD_UG901/32_bit_dynamic_shift_registers_coding_vhdl_examp",
+          "quote": "DEPTH : integer := 32;"
+        },
+        {
+          "id": "AMD_UG901/32_bit_dynamic_shift_registers_coding_vhdl_examp",
+          "quote": "SEL_WIDTH : integer := 5"
+        },
+        {
+          "id": "AMD_UG901/32_bit_dynamic_shift_registers_coding_vhdl_examp",
+          "quote": "A : in std_logic_vector(SEL_WIDTH - 1 downto 0);"
+        },
+        {
+          "id": "AMD_UG901/32_bit_dynamic_shift_registers_coding_vhdl_examp",
+          "quote": "type SRL_ARRAY is array (DEPTH - 1 downto 0) of std_logic;"
+        },
+        {
+          "id": "AMD_UG901/32_bit_dynamic_shift_registers_coding_vhdl_examp",
+          "quote": "signal SRL_SIG : SRL_ARRAY;"
+        },
+        {
+          "id": "AMD_UG901/32_bit_dynamic_shift_registers_coding_vhdl_examp",
+          "quote": "if rising_edge(CLK) then"
+        },
+        {
+          "id": "AMD_UG901/32_bit_dynamic_shift_registers_coding_vhdl_examp",
+          "quote": "if CE = '1' then"
+        },
+        {
+          "id": "AMD_UG901/32_bit_dynamic_shift_registers_coding_vhdl_examp",
+          "quote": "SRL_SIG <= SRL_SIG(DEPTH - 2 downto 0) & SI;"
+        },
+        {
+          "id": "AMD_UG901/32_bit_dynamic_shift_registers_coding_vhdl_examp",
+          "quote": "DO <= SRL_SIG(conv_integer(A));"
+        }
+      ]
+    },
+    "comments": "Agent wording that describes a dynamic shift register without the title words (delay chain, select input chooses the stage); the retrieval must tell it apart from the static shift register examples, which have no address-selected tap, and from the Verilog twin (the request names VHDL-93). Acceptable: the SRLC32E primitive page, which describes the same 32-stage, clock-enabled, 5-bit-addressed shift register and gives a VHDL instantiation template; the 'Dynamic Shift Registers' introduction is not, because it holds no code. No team design holds an addressable delay chain."
+  },
+  {
+    "name": "task-xdc-primary-clock-on-port",
+    "input": "Write the XDC constraint for the primary clock of my design: the 100 MHz board clock (10 ns period, 50% duty cycle) enters the FPGA on input port sysclk and goes through an IBUF and a BUFG to the registers. On which object should the clock be defined?",
+    "expected_output": "Define the board clock on the input port, not on the clock buffer output. For a board clock that enters through port sysclk and passes an input buffer and a clock buffer before reaching the registers, with a 10 ns period and a 50% duty cycle, the XDC is create_clock -period 10 [get_ports sysclk].",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG903/primary_clocks_examples"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG949/input_ports"
+      ],
+      "acceptable_examples": [
+        "demapper",
+        "equalizer",
+        "timing recovery"
+      ],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG903/primary_clocks_examples",
+          "quote": "As shown in the figure, your board clock enters through port sysclk, then passes an input buffer and a clock buffer before reaching path registers."
+        },
+        {
+          "id": "AMD_UG903/primary_clocks_examples",
+          "quote": "Period: 10 ns"
+        },
+        {
+          "id": "AMD_UG903/primary_clocks_examples",
+          "quote": "Duty cycle: 50%"
+        },
+        {
+          "id": "AMD_UG903/primary_clocks_examples",
+          "quote": "RECOMMENDED: Define the board clock on the input port, not the clock buffer output."
+        },
+        {
+          "id": "AMD_UG903/primary_clocks_examples",
+          "quote": "create_clock -period 10 [get_ports sysclk]"
+        }
+      ]
+    },
+    "comments": "Tests a plain create_clock request that uses the title words 'primary clock'; the examples section under Primary Clocks in the constraints guide holds this exact case (port sysclk, input buffer, clock buffer, 10 ns, 50%), the command and the 'define it on the input port' recommendation. The methodology guide's Input Ports section holds an equivalent create_clock on port sysclk with the port as recommended source point, and all three team XDC files hold a 100 MHz create_clock on an input port, so they are acceptable; the two sections titled 'Primary Clocks' in the constraints guide (chapter 3 introduction and the wizard page) and 'Creating Primary Clocks' in the methodology guide hold no command and are not listed."
+  },
+  {
+    "name": "task-xdc-register-divided-clock",
+    "input": "In my design a flip-flop (cell clk_div_reg) toggles on every rising edge of the 100 MHz input clock, and its Q output clocks the slow part of the logic at 50 MHz. The input clock on port clk_in already has its create_clock with a 10 ns period. Write the XDC constraint that tells the timing tool about the 50 MHz clock on the register output.",
+    "expected_output": "A clock divided by 2 in a register is described with create_generated_clock on the register output pin, with -divide_by 2 and a -source that names where the master clock comes from: create_generated_clock -name clkdiv2 -source [get_pins REGA/C] -divide_by 2 [get_pins REGA/Q]. The source can be either the primary clock source point (the input port) or the clock pin of the dividing register; the two constraints are equivalent.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG903/example_one_simple_division_by_2"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG903/example_two_division_by_2_with_the_edges_option",
+        "AMD_UG949/user_defined_generated_clocks",
+        "AMD_UG949/path_between_master_and_generated_clocks"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG903/example_one_simple_division_by_2",
+          "quote": "The primary clock clkin has a period of 10 ns. Divide it by 2 using register REGA, which drives other registers' clock pins. Name the generated clock clkdiv2."
+        },
+        {
+          "id": "AMD_UG903/example_one_simple_division_by_2",
+          "quote": "Use either of the two equivalent constraints:"
+        },
+        {
+          "id": "AMD_UG903/example_one_simple_division_by_2",
+          "quote": "# Option 1: master clock source is the primary clock source point"
+        },
+        {
+          "id": "AMD_UG903/example_one_simple_division_by_2",
+          "quote": "-source [get_ports clkin]"
+        },
+        {
+          "id": "AMD_UG903/example_one_simple_division_by_2",
+          "quote": "# Option 2: master clock source is the REGA clock pin"
+        },
+        {
+          "id": "AMD_UG903/example_one_simple_division_by_2",
+          "quote": "create_generated_clock -name clkdiv2"
+        },
+        {
+          "id": "AMD_UG903/example_one_simple_division_by_2",
+          "quote": "-source [get_pins REGA/C]"
+        },
+        {
+          "id": "AMD_UG903/example_one_simple_division_by_2",
+          "quote": "-divide_by 2 [get_pins REGA/Q]"
+        }
+      ]
+    },
+    "comments": "The request describes a register clock divider in the user's own words, without 'generated clock' or 'division by 2', so the retriever must map it to the first generated-clock example of the constraints guide, which holds the full create_generated_clock template in both -source forms. Example Two holds the same constraint written with -edges, and two methodology guide sections (User-Defined Generated Clocks, Path Between Master and Generated Clocks) hold an equivalent -divide_by 2 command on a register output, so all three are acceptable; the parent 'User Defined Generated Clocks' of the constraints guide only states the -source rule without a command, and the team XDC files hold only create_clock, so neither is listed."
+  },
+  {
+    "name": "task-xdc-cdc-max-delay-datapath-only",
+    "input": "clk_a (8 ns period) and clk_b are unrelated clocks, and my XDC already has set_clock_groups -asynchronous between them. Now a gray-coded FIFO pointer bus goes from the registers wr_gray_reg[*] in the clk_a domain to sync1_reg[*] in the clk_b domain, and I need its path delay bounded to 8 ns. Write the XDC constraints for this crossing, including what has to change in the constraints I already have.",
+    "expected_output": "Bound the crossing with set_max_delay -datapath_only <delay> -from <startpoints> -to <endpoints>, where the start points are in the source clock domain and the end points in the destination clock domain. Do not use set_clock_groups to mark the two domains asynchronous in that case, because it overrides set_max_delay by priority: replace it on the relevant paths. Constrain the remaining cross-domain paths with set_false_path and/or additional set_max_delay constraints.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG903/constraining_asynchronous_signals"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG949/clock_exceptions_precedence_over_set_max_delay"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG903/constraining_asynchronous_signals",
+          "quote": "Replace set_false_path or set_clock_groups on the relevant paths in the source XDC with:"
+        },
+        {
+          "id": "AMD_UG903/constraining_asynchronous_signals",
+          "quote": "set_max_delay -datapath_only <delay> -from <startpoints> -to <endpoints>"
+        },
+        {
+          "id": "AMD_UG903/constraining_asynchronous_signals",
+          "quote": "If you need a maximum delay on some or all paths between two clock domains, use set_max_delay -datapath_only on those paths. Do not use set_clock_groups to mark the domains asynchronous in that case, because it overrides set_max_delay by priority."
+        },
+        {
+          "id": "AMD_UG903/constraining_asynchronous_signals",
+          "quote": "Constrain remaining cross-domain paths with set_false_path and/or additional set_max_delay constraints."
+        },
+        {
+          "id": "AMD_UG903/constraining_asynchronous_signals",
+          "quote": "-from <startpoints_source_clock_domain>"
+        },
+        {
+          "id": "AMD_UG903/constraining_asynchronous_signals",
+          "quote": "-to <endpoints_destination_clock_domain>"
+        }
+      ]
+    },
+    "comments": "Tests a clock-domain-crossing request in the user's own words where 55 sections mention set_max_delay -datapath_only: 'Constraining Asynchronous Signals' under Min/Max Delays holds the command template, the rule that set_clock_groups must go because it overrides the max delay, and what to do with the remaining paths. The methodology guide's 'Clock Exceptions Precedence Over set_max_delay' gives the same full answer as a worked gray-coded bus example and is acceptable; sections that hold only a part are not listed (methodology guide: the introduction 'Defining Clock Groups and CDC Constraints' and 'Constraints on Individual CDC Paths'; constraints guide: the set_max_delay syntax section and 'Path Segmentation and Timing Exception'; the TIMING-24 Resolution of the analysis guide)."
+  },
+  {
+    "name": "task-tb-textio-read-integers-per-line",
+    "input": "In my VHDL-2008 testbench I need a stimulus process that opens the text file stimulus.txt, complains if it could not be opened, and then takes one integer from every line until the file runs out. Write that process.",
+    "expected_output": "Package TEXTIO declares procedure READLINE, which reads the next line of the file and returns it through its parameter L, and procedure READ (L: inout LINE; VALUE: out INTEGER), which extracts data from the beginning of that line and leaves L designating the rest of the line. The second form of FILE_OPEN returns its result through the Status parameter, where OPEN_OK indicates that the call was successful, and with READ_MODE the file object is read-only. Function ENDFILE returns FALSE if a subsequent READ on the open read-only file can retrieve another value from the file, and TRUE otherwise.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "testbench",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_16_4",
+        "IEEE_1076_2008/clause_5_5_2"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_14_3",
+        "IEEE_1076_2000/clause_3_4_1"
+      ],
+      "acceptable_examples": [
+        "equalizer",
+        "demapper",
+        "timing recovery"
+      ],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_16_4",
+          "quote": "procedure READLINE (file F: TEXT; L: inout LINE);"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_16_4",
+          "quote": "procedure READ (L: inout LINE; VALUE: out INTEGER);"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_16_4",
+          "quote": "Procedure READLINE causes the next line to be read from the file and returns as the value of parameter L an access value that designates an object representing that line."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_16_4",
+          "quote": "Each READ, SREAD, OREAD, and HREAD procedure declared in package TEXTIO extracts data from the beginning of the string value designated by parameter L and modifies the value so that it designates the remaining portion of the line on exit."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_5_5_2",
+          "quote": "In the second form of FILE_OPEN, the value returned through the Status parameter indicates the results of the procedure call:"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_5_5_2",
+          "quote": "A value of OPEN_OK indicates that the call to FILE_OPEN was successful."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_5_5_2",
+          "quote": "If the value supplied to the Open_Kind parameter is READ_MODE, the access mode of the file object is read-only."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_5_5_2",
+          "quote": "Function ENDFILE returns FALSE if a subsequent READ operation on an open file object whose access mode is read-only can retrieve another value from the file; otherwise, it returns TRUE."
+        }
+      ]
+    },
+    "comments": "Own words (no TEXTIO, READLINE or ENDFILE in the request) and two homes: 16.4 Package TEXTIO holds the READLINE / READ declarations and their rules, 5.5.2 File operations holds FILE_OPEN with a Status, OPEN_OK and the ENDFILE rule. The 2000 clauses 14.3 and 3.4.1 state the same rules (only the mode of READLINE's L differs: out there, inout in 2008) and all three team testbenches do exactly this (file_open with a file_open_status, a 'cannot open' report, while not endfile, readline, read of integers), so they are acceptable; 6.4.2.5 File declarations holds only the file declaration and is not listed."
+  },
+  {
+    "name": "task-tb-agent-assertion-report-severity",
+    "input": "Write the VHDL-2008 testbench of entity 'fir_lowpass' that compares each output sample with its expected value in an assertion statement with a report message and severity failure.",
+    "expected_output": "An assertion statement has the form [ label : ] assert condition [ report expression ] [ severity expression ] ;. The report expression shall be of predefined type STRING and the severity expression of predefined type SEVERITY_LEVEL; without a severity clause the default severity level is ERROR. An assertion violation occurs when the condition evaluates to FALSE, and the message string and the severity level are then used to construct the error message.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "testbench",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_10_3"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_8_2"
+      ],
+      "acceptable_examples": [
+        "equalizer"
+      ],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_10_3",
+          "quote": "assertion_statement ::= [ label : ] assertion ;"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_3",
+          "quote": "assert condition"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_3",
+          "quote": "[ report expression ]"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_3",
+          "quote": "[ severity expression ]"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_3",
+          "quote": "If the report clause is present, it shall include an expression of predefined type STRING that specifies a message to be reported. If the severity clause is present, it shall specify an expression of predefined type SEVERITY_LEVEL that specifies the severity level of the assertion."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_3",
+          "quote": "In the absence of a severity clause for a given assertion, the default value of the severity level is ERROR."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_3",
+          "quote": "If the expression results in the value FALSE, then an assertion violation is said to occur."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_3",
+          "quote": "The specified message string and severity level (or the corresponding default values, if not specified) are then used to construct an error message."
+        }
+      ]
+    },
+    "comments": "A whole-testbench request in the agent's sentence frame (not its fixed line) that uses the title words 'assertion statement': 10.3 holds the syntax and the rules for the report and severity clauses, and clause 8.2 of the 2000 edition has the same syntax and defaults. No team testbench contains an assert (all three use if ... report ... severity error), so no example is expected; the equalizer, the team's only FIR, is acceptable as the closest earlier testbench that compares every output sample with its expected value, while 10.4 Report statement, 11.5 Concurrent assertion statements and UG901 'VHDL Assert Statements' are near misses."
+  },
+  {
+    "name": "task-tb-wait-condition-with-timeout",
+    "input": "My stimulus process has to hang until the DUT raises done, but it must give up after 2 ms so the simulation cannot stall forever. Write that piece of the VHDL-2008 testbench.",
+    "expected_output": "A wait statement has the form [ label : ] wait [ sensitivity_clause ] [ condition_clause ] [ timeout_clause ] ;, where the condition clause is 'until condition' and the timeout clause is 'for time_expression'. The condition clause specifies a condition that shall be met for the process to continue execution, and the timeout clause specifies the maximum amount of time the process will remain suspended at this wait statement. The suspended process will resume, at the latest, immediately after the timeout interval has expired.",
+    "additional_metadata": {
+      "kind": "task",
+      "target": "testbench",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_10_2"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_8_1"
+      ],
+      "acceptable_examples": [
+        "equalizer",
+        "demapper",
+        "timing recovery"
+      ],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_10_2",
+          "quote": "[ label : ] wait [ sensitivity_clause ] [ condition_clause ] [ timeout_clause ] ;"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_2",
+          "quote": "condition_clause ::= until condition"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_2",
+          "quote": "timeout_clause ::= for time_expression"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_2",
+          "quote": "The condition clause specifies a condition that shall be met for the process to continue execution."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_2",
+          "quote": "The timeout clause specifies the maximum amount of time the process will remain suspended at this wait statement."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_2",
+          "quote": "The suspended process will resume, at the latest, immediately after the timeout interval has expired."
+        }
+      ]
+    },
+    "comments": "The request never says 'wait' or 'timeout clause' ('hang until', 'give up after 2 ms'), and the word 'process' pulls towards 11.3 Process statement; the answer is the wait statement with a condition clause and a timeout clause in 10.2, and clause 8.1 of the 2000 edition has the same syntax and timeout sentences. No team testbench has a wait with both clauses, but all three bound a wait for a DUT signal in another way (a loop over clock edges that gives up after 64 edges with a 'deadlock' report), so they are acceptable, not expected."
+  }
+]

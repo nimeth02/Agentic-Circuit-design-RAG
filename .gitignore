@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# knowledge-base build output (extracted copyrighted text + parser cache)
+fpga_knowledge/data/output/
+
+# code-examples collection (built from the team's own source code)
+fpga_knowledge/data/examples/
+
+# history of the agent's runs (questions asked and the text read)
+app/data/

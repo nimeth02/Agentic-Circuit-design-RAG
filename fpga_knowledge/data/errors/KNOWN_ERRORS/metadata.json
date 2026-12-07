@@ -1,0 +1,18 @@
+{
+  "document_id": "KNOWN_ERRORS",
+  "title": "Known errors and fixes: VHDL simulation and Vivado",
+  "publisher": null,
+  "edition": "Vivado 2020.1",
+  "document_type": "error_catalog",
+  "language": "English",
+  "source_standard": null,
+  "incorporates": [],
+  "source_file": "hand-written error records; no source PDF",
+  "source_sha256": "8124ddb1cb9589d95076180fb74bd4dfddc151cbf18c8c7364efda07e88eb6a4",
+  "page_count": 1,
+  "processing_status": "completed",
+  "processed_at": "2026-11-18T07:27:47.503370Z",
+  "tool_versions": {
+    "vivado": "2020.1"
+  }
+}

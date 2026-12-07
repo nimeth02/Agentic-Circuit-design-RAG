@@ -1,0 +1,39 @@
+{
+  "document_id": "KNOWN_ERRORS",
+  "total_pages": 1,
+  "total_headings": 48,
+  "total_sections": 6,
+  "total_subsections": 42,
+  "total_tables": 8,
+  "total_code_blocks": 88,
+  "stats": {},
+  "warnings": [],
+  "checks": [
+    {
+      "name": "unique_node_ids",
+      "passed": true,
+      "detail": "48 nodes"
+    },
+    {
+      "name": "parent_child_consistent",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "page_ranges_valid",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "section_numbering_preserved",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "content_refs_exist",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "passed": true
+}

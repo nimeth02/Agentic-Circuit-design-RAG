@@ -1,0 +1,2655 @@
+[
+  {
+    "name": "ref-ieee2008-process-sensitivity-list-and-wait",
+    "input": "Can a process with a sensitivity list contain a wait statement?",
+    "expected_output": "No. If a process sensitivity list follows the reserved word process, the process statement shall not contain an explicit wait statement. Such a process is assumed to contain an implicit wait statement as the last statement of its statement part.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_11_3"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2008/clause_10_2",
+        "IEEE_1076_2000/clause_9_2",
+        "IEEE_1076_2000/clause_8_1",
+        "AMD_UG901/vhdl_sequential_processes_without_a_sensitivity_"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [
+        "KNOWN_ERRORS/vrfc_10_1281_wait_with_sensitivity_list"
+      ],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_11_3",
+          "quote": "If a process sensitivity list appears following the reserved word process in a process statement, then the process statement shall not contain an explicit wait statement."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_11_3",
+          "quote": "If a process sensitivity list appears following the reserved word process, then the process statement is assumed to contain an implicit wait statement as the last statement of the process statement part"
+        }
+      ]
+    },
+    "comments": "A real question from the run history (run 1). The process statement clause of the 2008 edition is the home: it gives the rule and the implicit wait statement. The wait statement clause, both clauses of the 2000 edition, the synthesis guide's section on processes without a sensitivity list and the known error VRFC 10-1281 state the same prohibition, so reading one of them is not a miss."
+  },
+  {
+    "name": "ref-ug901-keep-hierarchy-values",
+    "input": "What does the KEEP_HIERARCHY attribute do in Vivado synthesis, and what values can it take?",
+    "expected_output": "By default Vivado synthesis attempts to keep the general hierarchy specified in the RTL, and KEEP_HIERARCHY on hierarchical cells gives more fine-grained control of this than the -flatten_hierarchy option. TRUE prevents all cross hierarchy optimizations, SOFT prevents all cross boundary optimizations except constant propagation, and FALSE allows all cross boundary optimizations.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG901/keep_hierarchy"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG912/keep_hierarchy"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG901/keep_hierarchy",
+          "quote": "By default, the Vivado synthesis tool attempts to keep the same general hierarchy specified in the RTL. The user can adjust this behavior by controlling the -flatten_hierarchy command option. Using the KEEP_HIERARCHY property on hierarchical cells offers more fine grained control of this behavior."
+        },
+        {
+          "id": "AMD_UG901/keep_hierarchy",
+          "quote": "TRUE prevents all cross hierarchy optimizations."
+        },
+        {
+          "id": "AMD_UG901/keep_hierarchy",
+          "quote": "SOFT prevents all cross boundary optimizations except constant propagation."
+        },
+        {
+          "id": "AMD_UG901/keep_hierarchy",
+          "quote": "FALSE can assist optimizations by allowing all cross boundary optimizations"
+        }
+      ]
+    },
+    "comments": "A synthesis attribute looked up by its name. The synthesis guide's section is expected because the request says Vivado synthesis; the properties guide (AMD_UG912) has a section with the same title that gives the same purpose and the same three values, so it is acceptable."
+  },
+  {
+    "name": "ref-ug903-false-path-vs-multicycle",
+    "input": "What is a false path in Vivado timing analysis, and when should I use a multicycle constraint instead?",
+    "expected_output": "A false path is a path that topologically exists in the design but is either not functional or does not need to be timed, so it is ignored during timing analysis. An example is a clock domain crossing where double synchronizer logic is present. Use a multicycle constraint instead of a false path when the intent is to relax timing on a synchronous path that still requires timing, verification and optimization.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG903/false_paths"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG903/false_paths",
+          "quote": "A false path is a path that topologically exists in the design but is either not functional or does not need to be timed. As a result, false paths are ignored during timing analysis."
+        },
+        {
+          "id": "AMD_UG903/false_paths",
+          "quote": "Clock domain crossings where double synchronizer logic is present"
+        },
+        {
+          "id": "AMD_UG903/false_paths",
+          "quote": "Use a multicycle constraint instead of a false path when the intent is to relax timing on a synchronous path that still requires timing, verification, and optimization."
+        }
+      ]
+    },
+    "comments": "A constraints concept with a second half (multicycle instead) that only the False Paths section of the constraints guide states."
+  },
+  {
+    "name": "ref-ieee2008-entity-declarations-and-statements",
+    "input": "If I declare a constant or a type inside the entity itself instead of in the architecture, where is that name visible? And which kinds of statements am I allowed to write in an entity after 'begin'?",
+    "expected_output": "Names declared in the entity declarative part are visible within the bodies of the corresponding design entities, and within certain portions of a corresponding configuration declaration. After 'begin', the entity statement part may hold only concurrent assertion statements, concurrent procedure call statements, process statements or PSL directives; anything else is an error. All entity statements shall be passive, and they may be used to monitor the operating conditions or characteristics of the design entity.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_3_2_3",
+        "IEEE_1076_2008/clause_3_2_4"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_1_1_2"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_3_2_3",
+          "quote": "Names declared by declarative items in the entity declarative part of a given entity declaration are visible within the bodies of corresponding design entities, as well as within certain portions of a corresponding configuration declaration."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_3_2_4",
+          "quote": "It is an error if any statements other than concurrent assertion statements, concurrent procedure call statements, process statements, or PSL directives appear in the entity statement part. All entity statements shall be passive (see 11.3). Such statements may be used to monitor the operating conditions or characteristics of a design entity."
+        }
+      ]
+    },
+    "comments": "Two-section golden in the user's own words: the visibility of entity-level declarations is in 3.2.3 (Entity declarative part) and the allowed statements are in 3.2.4 (Entity statement part). IEEE_1076_2000 1.1.2 has the same visibility sentence word for word, so it is acceptable; 2000 1.1.3 is not listed because its list of allowed statements has no PSL directives (new in 2008), although the passive rule is the same."
+  },
+  {
+    "name": "ref-ieee2008-resolution-function-invocation",
+    "input": "What is a resolution function in VHDL, when is it invoked during simulation, and what is passed to it?",
+    "expected_output": "A resolution function is a function that defines how the values of multiple sources of a signal are resolved into a single value for that signal. It is implicitly invoked during each simulation cycle in which the corresponding resolved signal is active. Each time, it is passed an array value in which each element is determined by one source of the resolved signal, excluding drivers whose values are determined by null transactions (drivers that are off).",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_4_6"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_2_4"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_4_6",
+          "quote": "A resolution function is a function that defines how the values of multiple sources of a given signal are to be resolved into a single value for that signal."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_4_6",
+          "quote": "Resolution functions are implicitly invoked during each simulation cycle in which corresponding resolved signals are active (see 14.7.3.1)."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_4_6",
+          "quote": "Each time a resolution function is invoked, it is passed an array value, each element of which is determined by a corresponding source of the resolved signal, but excluding those sources that are drivers whose values are determined by null transactions (see 10.5.2.2). Such drivers are said to be off."
+        }
+      ]
+    },
+    "comments": "Easy golden that uses the title words of 4.6 Resolution functions; the three quoted sentences stand in IEEE_1076_2000 2.4 with the same wording (only the cross-reference numbers differ), so that section is acceptable. Annex G.2.10 'Resolution function' has a near-identical title but only describes the STD_LOGIC_1164 resolution in general terms and does not say when the function is invoked or what it is passed, so it is a distractor, not an acceptable section."
+  },
+  {
+    "name": "ref-ieee2008-file-open-missing-file-status",
+    "input": "I open a data file with the form of file_open that hands back a status. Which status value tells me that the file is not there, and what happens in that same situation if I call the form of file_open that has no status parameter?",
+    "expected_output": "The status value NAME_ERROR indicates that the external file does not exist when reading is attempted (or that it cannot be created when writing or appending). The first form of FILE_OPEN, the one without the Status parameter, causes an error to occur whenever the second form, called under identical conditions, would return a status other than OPEN_OK.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_5_5_2"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_3_4_1"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_5_5_2",
+          "quote": "A value of NAME_ERROR indicates that the external file does not exist (in the case of an attempt to read from the external file) or the external file cannot be created (in the case of an attempt to write or append to an external file that does not exist)."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_5_5_2",
+          "quote": "The first form of FILE_OPEN causes an error to occur if the second form of FILE_OPEN, when called under identical conditions, would return a Status value other than OPEN_OK."
+        }
+      ]
+    },
+    "comments": "Hard golden in the user's own words (no 'file operations' title words) that must land on 5.5.2 File operations rather than File declarations, Package STANDARD or Package TEXTIO. IEEE_1076_2000 3.4.1 has both quoted sentences word for word, so it is acceptable; 16.3 Package STANDARD names NAME_ERROR only in a code comment at line 674 of a 37,270-character section, which is probably past the 12,000-character cut (position not measured), and it says nothing about the first form of FILE_OPEN, so it is not listed."
+  },
+  {
+    "name": "ref-ieee2008-slice-name-direction-mismatch",
+    "input": "In a VHDL slice name, what happens if the direction of the discrete range is not the same as the direction of the array's index range, for example DATA(24 to 25) on a vector declared (31 downto 0)? Is that a null slice or an error?",
+    "expected_output": "It is an error if the direction of the discrete range is not the same as that of the index range of the array denoted by the prefix of the slice name, so such a slice is an error, not a null slice. The slice is a null slice if the discrete range is a null range.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_8_5"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_6_5"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_8_5",
+          "quote": "The slice is a null slice if the discrete range is a null range. It is an error if the direction of the discrete range is not the same as that of the index range of the array denoted by the prefix of the slice name."
+        }
+      ]
+    },
+    "comments": "Tests a lookup by title words (slice name, discrete range); the rule and the DATA(24 to 25) example stand in 8.5 Slice names. IEEE_1076_2000 clause 6.5 Slice names holds the same sentence word for word, so it is acceptable."
+  },
+  {
+    "name": "ref-ieee2008-read-out-port-vs-buffer",
+    "input": "Does the VHDL standard allow the value of an entity port of mode out to be read inside the architecture? And when should such a port be declared buffer instead?",
+    "expected_output": "For mode out, the value of the interface object is allowed to be updated and, provided it is not a signal parameter, read, so a port of mode out can be read. The standard intends that a port of mode out is read only for passive activities, that is, verification functionality in monitors or property or assertion checkers. If the value of an output port is read to implement the algorithmic behavior of a description, the port should be of mode buffer.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_6_5_2"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_6_5_2",
+          "quote": "out. The value of the interface object is allowed to be updated and, provided it is not a signal parameter, read."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_6_5_2",
+          "quote": "It is intended that a port of mode out should be read only for passive activities, that is, for functionality used for verification purposes within monitors or property or assertion checkers. If the value of an output port is read to implement the algorithmic behavior of a description, then the port should be of mode buffer."
+        }
+      ]
+    },
+    "comments": "Tests that the newest edition is used and that the mode rules are found under 6.5.2 Interface object declarations, whose title shares no word with the request (6.5.6.3 Port clauses fits by title but does not hold the rule). The rule is DIFFERENT in IEEE_1076_2000 clause 4.3.2 (mode out: only some attributes may be read, 'No other reading is allowed', and no note on out versus buffer), so that section is not acceptable; AMD_UG901/buffer_port_mode only gives the Vivado advice not to use buffer mode and does not state the language rule."
+  },
+  {
+    "name": "ref-ieee2008-type-conversion-vs-qualified-expression",
+    "input": "In VHDL, what is the difference between writing unsigned(x) and unsigned'(x)? Which of the two can I put around an aggregate such as ('0', '1', '1', '0'), and why is the other one rejected there?",
+    "expected_output": "The form type_mark ( expression ) is a type conversion: it provides explicit conversion between closely related types, and its operand is not allowed to be the literal null, an allocator, an aggregate, or a string literal. The form type_mark ' ( expression ) is a qualified expression: it explicitly states the type, and possibly the subtype, of an operand that is an expression or an aggregate. So an aggregate is rejected as the operand of the type conversion, and a qualified expression can be used to state its type when the type is not known from the context.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_9_3_6",
+        "IEEE_1076_2008/clause_9_3_5"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_7_3_5",
+        "IEEE_1076_2000/clause_7_3_4"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_9_3_6",
+          "quote": "A type conversion provides for explicit conversion between closely related types."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_9_3_6",
+          "quote": "type_conversion ::= type_mark ( expression )"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_9_3_6",
+          "quote": "Furthermore, the operand of a type conversion is not allowed to be the literal null, an allocator, an aggregate, or a string literal."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_9_3_5",
+          "quote": "A qualified expression is a basic operation (see 5.1) that is used to explicitly state the type, and possibly the subtype, of an operand that is an expression or an aggregate."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_9_3_5",
+          "quote": "type_mark ' ( expression )"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_9_3_5",
+          "quote": "Whenever the type of an enumeration literal or aggregate is not known from the context, a qualified expression can be used to state the type explicitly."
+        }
+      ]
+    },
+    "comments": "Two-section golden in the user's own words (no title words): the operand restriction is in 9.3.6 Type conversions and the purpose of the tick form is in 9.3.5 Qualified expressions. IEEE_1076_2000 clauses 7.3.5 and 7.3.4 state the same two rules, so they are acceptable. The example aggregate has no others choice on purpose: 9.3.3.3 allows an others aggregate in a qualified expression only for a fully constrained type mark, which would bring in a third section."
+  },
+  {
+    "name": "ref-ieee2008-case-statement-syntax",
+    "input": "What is the syntax of a case statement?",
+    "expected_output": "A case statement is written as an optional label, then `case [?] expression is`, one or more alternatives of the form `when choices => sequence_of_statements`, and `end case [?] [label];`. The question mark must be present in both places (a matching case statement) or in neither place (an ordinary case statement).",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_10_9"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2008/annex_c"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_10_9",
+          "quote": "case_statement ::= [ case_label : ] case [ ? ] expression is case_statement_alternative { case_statement_alternative } end case [ ? ] [ case_label ] ; case_statement_alternative ::= when choices => sequence_of_statements"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_9",
+          "quote": "A case statement shall include the question mark delimiter either in both places, in which case the case statement is called a matching case statement, or in neither place, in which case the case statement is called an ordinary case statement."
+        }
+      ]
+    },
+    "comments": "Real history question (files 003_74ebab9f.txt and 004_ab3ac434.txt in the history), given here as plain input. Clause 10.9 holds the case_statement production at its start; Annex C (syntax summary) repeats the identical production at about 9,000 characters, inside the 12,000 cut, so it is acceptable. IEEE_1076_2000/clause_8_8 and its annex_a are NOT listed: the 2000 syntax has no optional question mark (the matching case statement is new in 2008). AMD_UG901 'Using case Statements' describes behaviour only and its VHDL example is not a syntax definition."
+  },
+  {
+    "name": "ref-ieee2008-assert-report-default-severity",
+    "input": "What severity level do I get when I write an assert without a severity clause, and what do I get for a report without one?",
+    "expected_output": "An assertion without a severity clause has the default severity level ERROR. A report statement without a severity clause has the default severity level NOTE.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_10_3",
+        "IEEE_1076_2008/clause_10_4"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_8_2",
+        "IEEE_1076_2000/clause_8_3"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_10_3",
+          "quote": "In the absence of a severity clause for a given assertion, the default value of the severity level is ERROR."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_10_4",
+          "quote": "In the absence of a severity clause for a given report, the default value of the severity level is NOTE."
+        }
+      ]
+    },
+    "comments": "Needs two sections: the assert default (ERROR) is only in 10.3 Assertion statement, the report default (NOTE) only in 10.4 Report statement. IEEE_1076_2000 clauses 8.2 and 8.3 state both defaults in the same words, so they are acceptable. Distractors that do not answer: 11.5 Concurrent assertion statements (no default stated) and 16.6 (default ERROR only for the math packages' own asserts)."
+  },
+  {
+    "name": "ref-ieee2008-generate-static-range-condition",
+    "input": "I want to switch one group of instances on or off with if ... generate and repeat another group with for ... generate. What restriction does the language put on the if condition and on the for range?",
+    "expected_output": "The discrete range in the generate parameter specification of a for generate statement must be a static discrete range. Each condition in an if generate statement must be a static expression.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_11_8"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_9_7"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_11_8",
+          "quote": "The discrete range in the generate parameter specification of a for generate statement shall be a static discrete range; similarly, each condition in an if generate statement shall be a static expression."
+        }
+      ]
+    },
+    "comments": "Tests telling apart two sections of the same document with the same title 'Generate statements': 11.8 (syntax and rules, holds the static rule) and 14.5.3 (elaboration, does not state it). IEEE_1076_2000/clause_9_7 states the same rule for both the for range and the if condition, so it is acceptable (2008 only adds elsif/else and case generate, which the request does not ask about). AMD_UG901/using_if_generate_statements covers only half (if-generate 'supported for static (non-dynamic) conditions', nothing on the for range), so it is not listed."
+  },
+  {
+    "name": "ref-ieee2008-bit-string-literal-length-extension",
+    "input": "In a bit string literal that has a length in front of the base specifier, how is the value extended when that length is larger than the number of bits written, for a signed base specifier such as SX compared with an unsigned one such as UX?",
+    "expected_output": "When a bit string literal has an integer in front of the base specifier, that integer is the length of the literal. If the length is greater than the number of characters in the expanded bit value and the base specifier is B, UB, O, UO, X, UX or D, a string of 0 digits is concatenated to the left of the expanded bit value. If the base specifier is SB, SO or SX, the string concatenated to the left consists of copies of the leftmost character of the expanded bit value.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_15_8"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_15_8",
+          "quote": "If a bit string literal includes the integer immediately preceding the base specifier, the length of the bit string literal is the value of the integer."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_15_8",
+          "quote": "If the length is greater than the number of characters in the expanded bit value and the base specifier is B, UB, O, UO, X, UX, or D, the bit string value is obtained by concatenating a string of 0 digits to the left of the expanded bit value."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_15_8",
+          "quote": "If the length is greater than the number of characters in the expanded bit value and the base specifier is SB, SO, or SX, the bit string value is obtained by concatenating to the left of the expanded bit value a string, each of whose characters is the leftmost character of the expanded bit value."
+        }
+      ]
+    },
+    "comments": "Uses the title words 'bit string literal'; the padding rule stands in the own text of 15.8 (7,863 chars, not cut). IEEE_1076_2000/clause_13_7 has the same title but is NOT acceptable: the 2000 edition has only the base specifiers B, O and X and no length integer, so it cannot give this answer. AMD_UG901/vhdl_2008_constructs only lists 'Enhanced Bit-string literals: Supported'."
+  },
+  {
+    "name": "ref-ieee2008-recompile-after-unit-change",
+    "input": "I changed a VHDL package and compiled it again. Which of the units that were already compiled into the library have to be compiled again before I can use them, and what happens to the library when a compile stops with an error?",
+    "expected_output": "A library unit is potentially affected by a change in any library unit whose name it references, and a secondary unit is potentially affected by a change in its primary unit. When a library unit is changed, for example by reanalysis, all library units potentially affected by the change become obsolete and shall be reanalyzed before they can be used again. If an error is detected while analyzing a design unit, the attempted analysis is rejected and has no effect on the current working library.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_13_5"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_11_4"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_13_5",
+          "quote": "A given library unit is potentially affected by a change in any library unit whose name is referenced within the given library unit. A secondary unit is potentially affected by a change in its corresponding primary unit."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_13_5",
+          "quote": "If a library unit is changed (e.g., by reanalysis of the corresponding design unit), then all library units that are potentially affected by such a change become obsolete and shall be reanalyzed before they can be used again."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_13_5",
+          "quote": "If any error is detected while attempting to analyze a design unit, then the attempted analysis is rejected and has no effect whatsoever on the current working library."
+        }
+      ]
+    },
+    "comments": "Asked in the user's words ('compiled again') while the standard says 'analysis', 'obsolete' and 'reanalyzed'; the home is 13.5 Order of analysis. IEEE_1076_2000/clause_11_4 states the same rule word for word except 'must' in place of 'shall', so it is acceptable. AMD_UG901/controlling_file_compilation_order is a rival by title but only describes how the Vivado IDE orders files, not which units become obsolete."
+  },
+  {
+    "name": "ref-ieee2008-delta-cycle-and-signal-update-order",
+    "input": "How does a VHDL simulator decide that the next simulation cycle is a delta cycle, and inside one cycle do the signals get their new values before or after the processes that are sensitive to them run?",
+    "expected_output": "The current time Tc and the time of the next simulation cycle Tn are calculated during initialization and each simulation cycle; if Tn equals Tc, the next simulation cycle is a delta cycle. Inside a cycle the signals are updated first: a process that is sensitive to a signal resumes if an event occurred on that signal in this cycle, and no process begins to execute until all signals have been updated and all executable processes of the cycle have been identified.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_14_7_5_1",
+        "IEEE_1076_2008/clause_14_7_5_3"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_12_6_4"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_14_7_5_1",
+          "quote": "At certain stages during the initialization phase and each simulation cycle, the current time, Tc, and the time of the next simulation cycle, Tn, are calculated."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_14_7_5_1",
+          "quote": "If Tn = Tc, then the next simulation cycle (if any) will be a delta cycle."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_14_7_5_3",
+          "quote": "For each process, P, if P is currently sensitive to a signal, S, and if an event has occurred on S in this simulation cycle, then P resumes."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_14_7_5_3",
+          "quote": "However, no process actually begins to execute until all signals have been updated and all executable processes for this simulation cycle have been identified."
+        }
+      ]
+    },
+    "comments": "Needs two sections: in the 2008 edition the rule 'Tn = Tc means a delta cycle' stands in 14.7.5.1, which has the unhelpful title 'General', and the order of signal update and process execution stands in 14.7.5.3 Simulation cycle. In the 2000 edition one section, IEEE_1076_2000/clause_12_6_4 'The simulation cycle', holds both rules in the same words, so it is acceptable (its step list has no VHPI callbacks or force/deposit, which this answer does not use). The glossary IEEE_1076_2008/annex_i also defines 'delta cycle', but it is 85,802 chars long and the entry lies far beyond the 12,000-character cut, so it is not listed."
+  },
+  {
+    "name": "ref-ieee2008-signal-attribute-event",
+    "input": "What does the predefined attribute S'EVENT of a signal return, for a scalar signal and for a composite signal?",
+    "expected_output": "For a scalar signal S, S'EVENT returns TRUE if an event has occurred on S during the current simulation cycle, and FALSE otherwise. For a composite signal S, it returns TRUE if an event has occurred on any scalar subelement of S during the current simulation cycle, and FALSE otherwise.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_16_2_4"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_14_1"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_16_2_4",
+          "quote": "For a scalar signal S, S'EVENT returns the value TRUE if an event has occurred on S during the current simulation cycle; otherwise, it returns the value FALSE."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_16_2_4",
+          "quote": "For a composite signal S, S'EVENT returns TRUE if an event has occurred on any scalar subelement of S during the current simulation cycle; otherwise, it returns FALSE."
+        }
+      ]
+    },
+    "comments": "Tests the choice of the right 'Predefined attributes of ...' subsection (signals, not types, arrays or named entities) in the newest edition. IEEE_1076_2000/clause_14_1 states the same rule word for word, so it is acceptable, but there all predefined attributes are in one LONG section (33,667 chars) and S'EVENT stands at line 339 of about 650, most likely beyond the 12,000 character cut."
+  },
+  {
+    "name": "ref-ieee2008-numeric-std-carry-vs-fixed-point-width",
+    "input": "If I add two numeric_std UNSIGNED vectors with \"+\", how many bits does the result have and is a carry bit kept? And does the fixed-point package treat the width of a result the same way?",
+    "expected_output": "When both operands of + or - are SIGNED or UNSIGNED, the function returns a value with the same number of bits as the larger of the two operands, so no extra bit is returned for a carry, borrow or overflow and no warning is generated. To obtain the carry, the user may add an extra bit to the vector operand. The fixed-point package is different: its data widths are designed so that there is no possibility of an overflow, a departure from the NUMERIC_STD model, which throws away underflow and overflow bits.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2008/annex_g_3_3_2",
+        "IEEE_1076_2008/annex_g_4_3"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/annex_g_3_3_2",
+          "quote": "When both operands of a binary arithmetic function + or – are either SIGNED or UNSIGNED, the function returns a value with the same number of elements (bits) as the larger of the two operands."
+        },
+        {
+          "id": "IEEE_1076_2008/annex_g_3_3_2",
+          "quote": "Thus, these functions do not return an extra bit to represent a carry, borrow, or overflow value, nor do they generate a warning if a carry, borrow, or overflow occurs."
+        },
+        {
+          "id": "IEEE_1076_2008/annex_g_3_3_2",
+          "quote": "To obtain the appropriate carry, borrow, or overflow value, a user may add an extra bit to the vector operand."
+        },
+        {
+          "id": "IEEE_1076_2008/annex_g_4_3",
+          "quote": "The data widths in the fixed-point package are designed so that there is no possibility of an overflow. This is a departure from the NUMERIC_STD model, which simply throws away underflow and overflow bits."
+        }
+      ]
+    },
+    "comments": "Two-section golden in annex G: G.3.3.2 (Lack of carry and borrow) gives the NUMERIC_STD result width, G.4.3 (Sizing rules) gives the fixed-point rule; they sit in different branches (G.3 and G.4). No 2000 counterpart: annex G and the standard packages are new in the 2008 edition (a text search for the key phrases finds them only in these two sections)."
+  },
+  {
+    "name": "ref-ieee2008-synthesis-compare-with-metalogical-constant",
+    "input": "My RTL compares a std_logic_vector signal with \"=\" against a constant that has a metalogical 'X' in one bit. How does a synthesis tool have to interpret that comparison, and what about \"/=\" or \"<\" against such a constant?",
+    "expected_output": "If one operand of an equality relation is a one-dimensional array and one of its elements is a static metalogical value, a synthesis tool shall interpret the entire equality relation as the BOOLEAN value FALSE. An inequality (/=) where one operand is or contains a static metalogical value and the other operand is not static is interpreted as TRUE. An ordering operator (<, <=, >, >=) with an operand that is or contains a static metalogical value is treated as an error.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "rtl",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_16_8_2_4_4"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2008/clause_16_8_2_4_4",
+          "quote": "If one operand of an equality relation is a onedimensional array, and one element of that one-dimensional array is a static metalogical value, a synthesis tool shall interpret the entire equality relation as equivalent to the BOOLEAN value FALSE."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_16_8_2_4_4",
+          "quote": "A synthesis tool shall interpret an inequality operator (/=) for which one operand is or contains a static metalogical value, and for which the other operand is not a static value, as equivalent to the BOOLEAN value TRUE."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_16_8_2_4_4",
+          "quote": "A synthesis tool shall treat an ordering operator (<, <=, >, or >=) for which at least one operand is or contains a static metalogical value as an error."
+        }
+      ]
+    },
+    "comments": "Tests telling apart the ten sibling sections on metalogical values under 16.8.2.4 and the look-alike IEEE_1076_2008/annex_g_3_4_3, which is NOT acceptable: it gives the value the NUMERIC_STD relational functions return (FALSE also for <), not the synthesis interpretation (an error for ordering operators). No 2000 counterpart: the word 'metalogical' occurs only in IEEE_1076_2008 (the synthesis package rules were added in 2008). Target could also be judged 'other', since the request explains RTL behaviour rather than asking to write it."
+  },
+  {
+    "name": "ref-ieee2000-out-port-read-buffer-connect",
+    "input": "In VHDL-93, is the architecture allowed to read back the value of one of its own ports of mode out? And if I change that port to mode buffer so that it can be read, which mode must a port of the enclosing entity have when the buffer port is connected to it one level up?",
+    "expected_output": "Under the 2000 edition a port of mode out may be updated, and only its attributes other than 'STABLE, 'QUIET, 'DELAYED, 'TRANSACTION, 'EVENT, 'ACTIVE, 'LAST_EVENT, 'LAST_ACTIVE and 'LAST_VALUE may be read; no other reading is allowed. A port of mode buffer may be both read and updated. When a formal port of mode buffer is associated with an actual that is itself a port, that actual may only be a port of mode buffer.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2000/clause_4_3_2",
+        "IEEE_1076_2000/clause_1_1_1_2"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG901/reading_output_ports",
+        "AMD_UG901/dropping_buffer_port_mode"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2000/clause_4_3_2",
+          "quote": "out. The value of the interface object may be updated. Reading the attributes of the interface element, other than the predefined attributes 'STABLE, 'QUIET, 'DELAYED, 'TRANSACTION, 'EVENT, 'ACTIVE, 'LAST_EVENT, 'LAST_ACTIVE, and 'LAST_VALUE, is allowed. No other reading is allowed."
+        },
+        {
+          "id": "IEEE_1076_2000/clause_4_3_2",
+          "quote": "buffer. The value of the interface object may be both read and updated. Reading the attributes of the interface object is also permitted."
+        },
+        {
+          "id": "IEEE_1076_2000/clause_1_1_1_2",
+          "quote": "For a formal port of mode buffer, the associated actual may only be a port of mode buffer."
+        }
+      ]
+    },
+    "comments": "Two-section golden where the edition decides the answer: 2000 4.3.2 forbids reading the value of an out port and 2000 1.1.1.2 lets a buffer formal connect only to a buffer actual port; the 2008 clauses (IEEE_1076_2008/clause_6_5_2 and clause_6_5_6_3) differ on both points and must not be accepted. The two AMD_UG901 sections are acceptable for one half each: reading_output_ports (reading an out signal was illegal before VHDL-2008, change the port to buffer) and dropping_buffer_port_mode (every hierarchical level that connects to the buffer port must also declare it as a buffer)."
+  },
+  {
+    "name": "ref-ieee2000-scalar-and-array-logical",
+    "input": "My code must stay VHDL-93. Can I gate a whole vector with one enable bit by writing masked <= data and en; where data is a BIT_VECTOR and en is a single BIT?",
+    "expected_output": "No. In the 2000 edition the operands of the binary operators and, or, nand, nor, xor and xnor must be of the same base type. When these operators are used on one-dimensional array types, both operands must be arrays of the same length, the operation is performed on matching elements, and the result has the index range of the left operand.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2000/clause_7_2_1"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG901/mixing_array_and_scalar_logical_operators"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2000/clause_7_2_1",
+          "quote": "For the binary operators and, or, nand, nor, xor, and xnor, the operands must be of the same base type."
+        },
+        {
+          "id": "IEEE_1076_2000/clause_7_2_1",
+          "quote": "the operands must be arrays of the same length, the operation is performed on matching elements of the arrays, and the result is an array with the same index range as the left operand."
+        }
+      ]
+    },
+    "comments": "Written in the user's own words (no 'logical operators') and the edition decides the answer: 2000 7.2.1 requires both operands of the same base type. IEEE_1076_2008/clause_9_2_2 differs and must not be accepted: it allows one scalar operand with a one-dimensional array whose element type is that scalar type. AMD_UG901/mixing_array_and_scalar_logical_operators is acceptable because it states the old rule (both operands the same size) and that mixing array and scalar came with VHDL-2008."
+  },
+  {
+    "name": "ref-ieee2000-predefined-array-types",
+    "input": "Under IEEE 1076-2000 (the edition my VHDL-93 code follows), what are the predefined array types, and by which subtype is each one indexed?",
+    "expected_output": "In the 2000 edition the predefined array types are STRING and BIT_VECTOR, defined in package STANDARD. STRING values are one-dimensional arrays of CHARACTER indexed by values of the subtype POSITIVE, and BIT_VECTOR values are one-dimensional arrays of BIT indexed by values of the subtype NATURAL.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2000/clause_3_2_1_2"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2000/clause_3_2_1_2",
+          "quote": "The predefined array types are STRING and BIT_VECTOR, defined in package STANDARD in Clause 14."
+        },
+        {
+          "id": "IEEE_1076_2000/clause_3_2_1_2",
+          "quote": "The values of the predefined type STRING are one-dimensional arrays of the predefined type CHARACTER, indexed by values of the predefined subtype POSITIVE"
+        },
+        {
+          "id": "IEEE_1076_2000/clause_3_2_1_2",
+          "quote": "The values of the predefined type BIT_VECTOR are one-dimensional arrays of the predefined type BIT, indexed by values of the predefined subtype NATURAL"
+        }
+      ]
+    },
+    "comments": "Easy golden using the title words 'predefined array types'; it tests that the named edition is honoured. IEEE_1076_2008/clause_5_3_2_3 differs and must not be accepted: it lists six types (STRING, BOOLEAN_VECTOR, BIT_VECTOR, INTEGER_VECTOR, REAL_VECTOR, TIME_VECTOR). IEEE_1076_2000/clause_14_2 (Package STANDARD, LONG) declares the two types only at about three quarters of its 19,633 characters, so most likely past the 12,000 character cut, and is not listed as acceptable."
+  },
+  {
+    "name": "ref-ieee2000-generate-no-else-no-case",
+    "input": "Under IEEE 1076-2000 (my code must stay VHDL-93), which forms can a generate statement take? Can an if ... generate have an else branch, or is there a case ... generate, to choose one of two implementations from a generic?",
+    "expected_output": "In the 2000 edition the generation scheme of a generate statement has only two forms: for with a generate parameter specification, or if with a condition. The grammar therefore has no else branch and no case form. The discrete range of the for form must be a static discrete range and the condition of the if form must be a static expression.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2000/clause_9_7"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG901/if_else_if_and_case_generate"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2000/clause_9_7",
+          "quote": "generation_scheme ::= for generate_parameter_specification | if condition"
+        },
+        {
+          "id": "IEEE_1076_2000/clause_9_7",
+          "quote": "The discrete range in a generation scheme of the first form must be a static discrete range; similarly, the condition in a generation scheme of the second form must be a static expression."
+        }
+      ]
+    },
+    "comments": "Edition test: the 2000 clause 9.7 has only the for and if generation schemes, while IEEE_1076_2008/clause_11_8 adds elsif / else on if-generate and a case-generate, so the 2008 clause is NOT acceptable (it would answer yes). The same-titled IEEE_1076_2000/clause_12_4_2 only describes elaboration and does not give the forms; AMD_UG901/if_else_if_and_case_generate is acceptable because it states that the old form was only 'if condition generate' and that else and case generate are VHDL-2008."
+  },
+  {
+    "name": "ref-ieee2000-comment-two-hyphens-no-block",
+    "input": "In VHDL-93, how is a comment written? Can I use a /* ... */ block comment for a comment of several lines?",
+    "expected_output": "In the 2000 edition a comment starts with two adjacent hyphens and extends up to the end of the line; that is the only comment form the clause defines, with no /* */ form. A long comment is split onto two or more consecutive lines, each starting with the two hyphens.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "IEEE_1076_2000/clause_13_8"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG901/block_comments"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2000/clause_13_8",
+          "quote": "A comment starts with two adjacent hyphens and extends up to the end of the line. A comment can appear on any line of a VHDL description."
+        },
+        {
+          "id": "IEEE_1076_2000/clause_13_8",
+          "quote": "-- A long comment may be split onto -- two or more consecutive lines."
+        }
+      ]
+    },
+    "comments": "Easy edition test with the title word 'comment': the 2000 clause 13.8 knows only the two-hyphen comment to the end of the line, while IEEE_1076_2008/clause_15_9 adds the delimited comment /* */, so the 2008 clause is NOT acceptable. AMD_UG901/block_comments is acceptable because it says that '--' was required on each comment line and that block comments are VHDL-2008."
+  },
+  {
+    "name": "ref-ieee2000-when-else-inside-process",
+    "input": "My RTL must stay VHDL-93. Inside a clocked process I wrote  q <= d when en = '1' else q;  Is the when ... else form of an assignment allowed inside a process in that edition, and how is the same thing written there?",
+    "expected_output": "In the 2000 edition the sequential signal assignment statement has only the form target <= [delay_mechanism] waveform; and a waveform is a list of waveform elements or unaffected, with no when ... else. The when ... else form is the conditional signal assignment, a concurrent signal assignment statement, which represents a process statement whose signal transform is an if statement. Inside a process the same choice is therefore written as an if statement.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "rtl",
+      "expected_sections": [
+        "IEEE_1076_2000/clause_8_4",
+        "IEEE_1076_2000/clause_9_5_1"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG901/sequential_assignments"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "IEEE_1076_2000/clause_8_4",
+          "quote": "signal_assignment_statement ::= [ label : ] target <= [ delay_mechanism ] waveform ;"
+        },
+        {
+          "id": "IEEE_1076_2000/clause_8_4",
+          "quote": "waveform ::= waveform_element { , waveform_element } | unaffected"
+        },
+        {
+          "id": "IEEE_1076_2000/clause_9_5_1",
+          "quote": "conditional_signal_assignment ::= target <= options conditional_waveforms ; conditional_waveforms ::= { waveform when condition else } waveform [ when condition ]"
+        },
+        {
+          "id": "IEEE_1076_2000/clause_9_5_1",
+          "quote": "The conditional signal assignment represents a process statement in which the signal transform is an if statement."
+        },
+        {
+          "id": "IEEE_1076_2000/clause_9_5_1",
+          "quote": "For a given conditional signal assignment, there is an equivalent process statement corresponding to it as defined for any concurrent signal assignment statement."
+        }
+      ]
+    },
+    "comments": "Two-section answer in the user's own words: 8.4 gives the sequential syntax without when/else, and 9.5.1 gives the when/else grammar of the conditional signal assignment and says it is a concurrent statement equal to a process with an if statement. AMD_UG901/sequential_assignments is acceptable and alone gives the whole answer (VHDL-2008 allows the conditional form in a process; it shows the if form of the same enable register); the 2008 clauses 10.5.1 and 10.5.3 are NOT acceptable, because there the conditional signal assignment is a sequential statement (they would answer yes)."
+  },
+  {
+    "name": "ref-ug901-attribute-propagation-hierarchy",
+    "input": "What are the propagation rules for synthesis attributes in Vivado: when I place an attribute on a hierarchy, does it also affect the signals inside it, and which attributes are exceptions?",
+    "expected_output": "In general, an attribute placed on a hierarchy affects only its boundary, not the items inside it; for example, a DONT_TOUCH on a specific level affects that level only and not the signals inside that level. The exceptions are DSP_FOLDING, RAM_STYLE, ROM_STYLE, SHREG_EXTRACT and USE_DSP: when placed on a hierarchy, they also affect the signals inside it.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG901/synthesis_attribute_propagation_rules"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG901/synthesis_attribute_propagation_rules",
+          "quote": "In general, placing an attribute on a hierarchy affects only its boundary, not items inside it. For example, placing a DONT_TOUCH on a specific level affects that level only, and not the signals inside that level."
+        },
+        {
+          "id": "AMD_UG901/synthesis_attribute_propagation_rules",
+          "quote": "There are some exceptions to this rule. These are DSP_FOLDING, RAM_STYLE, ROM_STYLE, SHREG_EXTRACT and USE_DSP. When you place attributes on a hierarchy, they also affect the signals inside it."
+        }
+      ]
+    },
+    "comments": "Tests a title-word lookup of the general rule in chapter 3 of UG901; a text search found the rule and the list of exceptions in this section only. The single attribute sections (for example AMD_UG901/ram_style) state only their own behaviour, so they are not acceptable substitutes."
+  },
+  {
+    "name": "ref-ug901-skip-simulation-only-code",
+    "input": "Is there a comment directive that makes Vivado synthesis skip a block of simulation-only code in my VHDL file, and can such blocks be nested?",
+    "expected_output": "TRANSLATE_OFF and TRANSLATE_ON, given within a comment in the RTL, instruct the synthesis tool to ignore blocks of code: TRANSLATE_OFF starts the ignored part and TRANSLATE_ON ends it, and these commands do not nest. In newer versions of the tool a leading keyword in the comment is optional, and translate_off/on or off/on in the comment works.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG901/translate_off_translate_on_off_on"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG901/translate_off_translate_on_off_on",
+          "quote": "TRANSLATE_OFF and TRANSLATE_ON instruct the Synthesis tool to ignore blocks of code. These attributes are given within a comment in RTL."
+        },
+        {
+          "id": "AMD_UG901/translate_off_translate_on_off_on",
+          "quote": "TRANSLATE_OFF starts the ignore, and it ends with TRANSLATE_ON. These commands do not nest."
+        },
+        {
+          "id": "AMD_UG901/translate_off_translate_on_off_on",
+          "quote": "In newer versions of the tool, using a keyword has become optional. The tool works with translate_off/on or off/on in the comment."
+        }
+      ]
+    },
+    "comments": "The request uses the user's own words (no TRANSLATE_OFF, no title word), so the retriever must map 'skip simulation-only code' to the attribute section. Only this section states that the commands do not nest; its child AMD_UG901/translate_off_translate_on_off_on_vhdl_example shows only the comment syntax, and AMD_UG901/verilog_meta_comments only names the directive for Verilog, so neither is listed as acceptable."
+  },
+  {
+    "name": "ref-ug901-synth-design-vhdl-generic-override",
+    "input": "How do I override a VHDL generic of type boolean or std_logic_vector from the synth_design command line? Can a string generic be overridden too?",
+    "expected_output": "The -generic option natively supports only Verilog parameters, so for VHDL types the equivalent Verilog values are used: 1'b1 instead of boolean TRUE, 1'b0 instead of boolean FALSE, and 4'b0010 instead of the std_logic_vector 0010. Generic or parameter types for a string cannot be overridden.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG901/running_synthesis_with_tcl"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG901/running_synthesis_with_tcl",
+          "quote": "The -generic option only natively supports Verilog parameters. When using -generic with VHDL types, use equivalent Verilog values. For example, use 1'b1 instead of boolean TRUE, 1'b0 instead of boolean FALSE, and 4'b0010 instead of std_logic_vector 0010"
+        },
+        {
+          "id": "AMD_UG901/running_synthesis_with_tcl",
+          "quote": "Note: Generic or parameter types for a string cannot be overridden."
+        }
+      ]
+    },
+    "comments": "The fact stands after the synth_design -help listing in 'Running Synthesis with Tcl' (about 7,900 characters, inside the 12,000 limit), while sections with closer titles (AMD_UG901/vhdl_generics, AMD_UG901/generics_support, AMD_UG904/synth_design) do not hold it. A text search for 'instead of boolean' matched this section only."
+  },
+  {
+    "name": "ref-ug901-block-synth-strategies-and-scope",
+    "input": "I want one instance in my design to be synthesized with a different strategy through the BLOCK_SYNTH property. Which strategies are allowed there, and does the setting also apply to the modules instantiated inside that instance?",
+    "expected_output": "The block-level flow allows the strategies DEFAULT, AREA_OPTIMIZED, ALTERNATE_ROUTABILITY and PERFORMANCE_OPTIMIZED. A BLOCK_SYNTH property set on an instance affects that instance and everything below it. The property is set on an instance name, not on an entity or module name.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG901/block_level_flow_options",
+        "AMD_UG901/setting_a_block_level_flow"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG912/block_synth"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG901/block_level_flow_options",
+          "quote": "The allowed strategies are: DEFAULT, AREA_OPTIMIZED, ALTERNATE_ROUTABILITY, and PERFORMANCE_OPTIMIZED."
+        },
+        {
+          "id": "AMD_UG901/setting_a_block_level_flow",
+          "quote": "Note: By setting a BLOCK_SYNTH on an instance, you affect that instance and everything below that instance."
+        },
+        {
+          "id": "AMD_UG901/setting_a_block_level_flow",
+          "quote": "Set the property to an instance name, and not on an entity or module name."
+        }
+      ]
+    },
+    "comments": "Two-section golden from chapter 4: the list of allowed strategies is only in 'Block-Level Flow Options', the scope rule (instance and everything below) is in 'Setting a Block-Level Flow'. AMD_UG912/block_synth repeats the scope rule and the instance-name rule but not the strategy list, so it can stand in for the second section only; AMD_UG949/block_level_synthesis_strategy gives the syntax and an example but neither fact in words."
+  },
+  {
+    "name": "ref-ug901-ff-control-inputs-active-high",
+    "input": "My VHDL registers use an active-low reset and an active-low clock enable. Does the polarity of these control inputs matter to Vivado synthesis, and why?",
+    "expected_output": "Yes. The clock enable, set and reset control inputs of flip-flop primitives should always be described as active-High. If they are described as active-Low, the resulting inverter logic penalizes circuit performance.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG901/coding_guidelines"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG901/coding_guidelines",
+          "quote": "Always describe the clock enable, set, and reset control inputs of flip-flop primitives as active-High. The resulting inverter logic penalizes circuit performance if they are described as active-Low."
+        }
+      ]
+    },
+    "comments": "Tests finding a rule under a generic title ('Coding Guidelines', child of 'Flip-Flops, Registers, and Latches') from the user's own words. Only this section states the active-High rule with its inverter reason; AMD_UG949/tips_for_control_signals ('keep polarities consistent') and AMD_UG949/reduce_the_number_of_control_sets ('avoid using both active-High and active-Low of a control signal') give a different, partial rule, and the UG974 flip-flop primitive pages (FDRE and its siblings) only describe pin polarity, so none is acceptable."
+  },
+  {
+    "name": "ref-ug901-block-ram-sync-modes",
+    "input": "Which read/write synchronization modes can Vivado synthesis infer for a block RAM, what does each mode do, and can the two ports of a RAM use different modes?",
+    "expected_output": "Block RAM has three synchronization modes: read-first (old content is read before new content is loaded), write-first, also known as read-through (new content is immediately made available for reading), and no-change (the data output does not change as new content is loaded). Vivado synthesis provides inference support for all of them, and a different synchronization mode can be described for each port of the RAM.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG901/block_ram_read_write_synchronization_modes"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG901/block_ram_read_write_synchronization_modes",
+          "quote": "Read-first: Old content is read before new content is loaded"
+        },
+        {
+          "id": "AMD_UG901/block_ram_read_write_synchronization_modes",
+          "quote": "Write-first: New content is immediately made available for reading. Write-first is also known as read-through."
+        },
+        {
+          "id": "AMD_UG901/block_ram_read_write_synchronization_modes",
+          "quote": "No-change: Data output does not change as new content is loaded into RAM."
+        },
+        {
+          "id": "AMD_UG901/block_ram_read_write_synchronization_modes",
+          "quote": "Vivado synthesis provides inference support for all of these synchronization modes. You can describe a different synchronization mode for each port of the RAM."
+        }
+      ]
+    },
+    "comments": "The request uses the words of the section title. Only this section lists the three modes together with the inference support and the per-port statement; the coding examples (write-first, read-first, no-change VHDL / Verilog) and the UG974 RAMB18E2 / RAMB36E2 WRITE_MODE text cover single modes or the primitive attribute, not the inference rule."
+  },
+  {
+    "name": "ref-ug901-fsm-one-hot-vs-gray-bit-toggles",
+    "input": "For a state machine in Vivado synthesis, how many bits of the state register change on a state transition with one-hot encoding compared with gray encoding?",
+    "expected_output": "With one-hot encoding, only two bits toggle during a transition between two states. Gray encoding guarantees that only one bit switches between two consecutive states.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG901/one_hot_state_encoding",
+        "AMD_UG901/gray_state_encoding"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG901/one_hot_state_encoding",
+          "quote": "Only two bits toggle during a transition between two states."
+        },
+        {
+          "id": "AMD_UG901/gray_state_encoding",
+          "quote": "Guarantees that only one bit switches between two consecutive states."
+        }
+      ]
+    },
+    "comments": "Needs two sibling sections (one fact from each) under 'Auto State Encoding'. The FSM_ENCODING attribute sections (AMD_UG901/fsm_encoding, AMD_UG912/fsm_encoding, both opened) only list the legal values and do not describe the bit behaviour, so they are not acceptable."
+  },
+  {
+    "name": "ref-ug901-setup-vhdl-2008-file-type",
+    "input": "How do I set up Vivado to use VHDL-2008 for a source file, both from the Tcl Console in a project and in a non-project Tcl script?",
+    "expected_output": "In the Tcl Console, set the file type with set_property FILE_TYPE {VHDL 2008} [get_files <file>.vhd]. In the Non-Project or Tcl flow, read the file with read_vhdl -vhdl2008 <file>.vhd. In the GUI, the Source File Properties window lets you set Type: VHDL 2008 from the drop-down of file types.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG901/setting_up_vivado_to_use_vhdl_2008"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG901/setting_up_vivado_to_use_vhdl_2008",
+          "quote": "You can go to the Source File Properties window and set Type: VHDL 2008 from the drop-down of available file types."
+        },
+        {
+          "id": "AMD_UG901/setting_up_vivado_to_use_vhdl_2008",
+          "quote": "You can also set files to VHDL-2008 with the set_property command in the Tcl Console."
+        },
+        {
+          "id": "AMD_UG901/setting_up_vivado_to_use_vhdl_2008",
+          "quote": "set_property FILE_TYPE {VHDL 2008} [get_files <file>.vhd]"
+        },
+        {
+          "id": "AMD_UG901/setting_up_vivado_to_use_vhdl_2008",
+          "quote": "read_vhdl -vhdl2008 <file>.vhd"
+        }
+      ]
+    },
+    "comments": "Tests a lookup by title words: the request repeats the title 'Setting up Vivado to use VHDL-2008'. A text search for 'vhdl2008' and 'VHDL 2008' over all section texts finds the FILE_TYPE and read_vhdl -vhdl2008 commands only in this section; the neighbour 'Setting up Vivado to use VHDL-2019' is the wrong edition."
+  },
+  {
+    "name": "ref-ug901-buffer-mode-vs-reading-output-2008",
+    "input": "An output port of my VHDL entity is also needed by other logic inside the architecture. Does the Vivado synthesis guide advise switching that port to buffer for this, and what changes when the file is compiled as VHDL-2008?",
+    "expected_output": "No: the guide recommends not using buffer port mode, because buffer ports are a potential source of errors during synthesis and complicate validation of post-synthesis results through simulation. In earlier versions of VHDL a signal declared as out could not be used for anything other than an output, so the options were to declare a new signal that drives both the output and the other logic, or to change the port mode from out to buffer. VHDL-2008 lets you use output values.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG901/buffer_port_mode",
+        "AMD_UG901/reading_output_ports"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG901/dropping_buffer_port_mode"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG901/buffer_port_mode",
+          "quote": "RECOMMENDED: Do not use buffer port mode."
+        },
+        {
+          "id": "AMD_UG901/buffer_port_mode",
+          "quote": "Buffer ports are a potential source of errors during synthesis, and complicate validation of post-synthesis results through simulation."
+        },
+        {
+          "id": "AMD_UG901/reading_output_ports",
+          "quote": "In previous versions of VHDL, it was illegal to use signals declared as out for anything other than an output."
+        },
+        {
+          "id": "AMD_UG901/reading_output_ports",
+          "quote": "Either declare a new signal to drive both the output and the other logic, or change the port mode from out to buffer."
+        },
+        {
+          "id": "AMD_UG901/reading_output_ports",
+          "quote": "VHDL-2008 lets you use output values"
+        }
+      ]
+    },
+    "comments": "Two-section golden across chapters 6 and 7: the recommendation against buffer mode stands in 'Buffer Port Mode' (chapter 6), the VHDL-2008 rule in 'Reading Output Ports' (chapter 7, under 'Miscellaneous'). 'Dropping Buffer Port Mode' repeats the recommendation ('RECOMMENDED: Drop buffer port mode.') and gives the dummy-signal steps, so it is acceptable in place of the first section; the request asks for the Vivado guide's advice, so the IEEE port mode clauses are not the home."
+  },
+  {
+    "name": "ref-ug901-verilog-module-in-vhdl-direct-entity",
+    "input": "In Vivado synthesis, can a VHDL architecture pull in a Verilog module with direct entity instantiation (entity work.my_module), or do I have to declare a component for it?",
+    "expected_output": "VHDL direct entity instantiation is not supported when instantiating a Verilog module. Declare a VHDL component with the same name as the Verilog module, observe case sensitivity, and instantiate the Verilog component as if you were instantiating a VHDL component.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG901/instantiating_verilog_in_vhdl"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG901/verilog_in_vhdl",
+        "AMD_UG901/instantiation"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG901/instantiating_verilog_in_vhdl",
+          "quote": "Declare a VHDL component with the same name as the Verilog module to be instantiated. VHDL direct entity instantiation is not supported when instantiating a Verilog module."
+        },
+        {
+          "id": "AMD_UG901/instantiating_verilog_in_vhdl",
+          "quote": "Observe case sensitivity."
+        },
+        {
+          "id": "AMD_UG901/instantiating_verilog_in_vhdl",
+          "quote": "Instantiate the Verilog component as if you were instantiating a VHDL component."
+        }
+      ]
+    },
+    "comments": "Mixed language rule of chapter 11 seen from the VHDL side; four sections have near-identical titles (Instantiating VHDL in Verilog, Instantiating Verilog in VHDL, VHDL in Verilog, Verilog in VHDL), so the direction must be read correctly. 'Instantiating Verilog in VHDL' gives the steps and the rule; 'Verilog in VHDL' (under Instantiation Limitations) and the parent 'Instantiation' (its own text lists 'Direct instantiation' as not supported and says component instantiation is used) state the same rule, so both are acceptable."
+  },
+  {
+    "name": "ref-ug903-nonproject-xdc-implementation-only",
+    "input": "In a non-project Tcl build flow, how do I make an XDC file with pin constraints apply to implementation only? Do the USED_IN_SYNTHESIS and USED_IN_IMPLEMENTATION file properties still work there?",
+    "expected_output": "No: in non-project mode the USED_IN_SYNTHESIS and USED_IN_IMPLEMENTATION properties do not apply. Instead the constraints can be read directly between any steps of the flow, so a file meant only for implementation is read after synthesis, as the guide's example does with wave_gen_pins.xdc. The tool applies constraints read after synthesis alongside those read before synthesis.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG903/synthesis_and_implementation_constraint_files"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG903/synthesis_and_implementation_constraint_files",
+          "quote": "When running Vivado in non-project mode, you can read in the constraints directly between any steps of the flow. In this mode, the properties USED_IN_SYNTHESIS and USED_IN_IMPLEMENTATION do not apply."
+        },
+        {
+          "id": "AMD_UG903/synthesis_and_implementation_constraint_files",
+          "quote": "wave_gen_pins.xdc                After synthesis                      Implementation"
+        },
+        {
+          "id": "AMD_UG903/synthesis_and_implementation_constraint_files",
+          "quote": "TIP: The tool applies constraints read after synthesis alongside those read before synthesis."
+        }
+      ]
+    },
+    "comments": "Tests telling apart sibling sections: 'Non-Project Flows' looks like the home but only shows both files read before synthesis; the statement that the USED_IN_* properties do not apply in non-project mode, the read-after-synthesis script and Table 1 (file read after synthesis = used for implementation) stand only in 'Synthesis and Implementation Constraint Files'. UG912 USED_IN and the other UG903 sections that name the properties say nothing about non-project mode, so nothing is acceptable."
+  },
+  {
+    "name": "ref-ug903-virtual-clock-definition",
+    "input": "What is a virtual clock in Vivado constraints, how do I create one with create_clock, and which option is mandatory?",
+    "expected_output": "A virtual clock is a clock that is not attached to any netlist element in the design. It is defined with create_clock by omitting the source object (the [<objects>] argument), and -name is mandatory, for example a clock clk_virt with a 10 ns period. Virtual clocks must be defined before they are used with input and output delay constraints.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG903/virtual_clocks"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG903/virtual_clocks",
+          "quote": "A virtual clock is not attached to any netlist element in the design. Define a virtual clock with create_clock and omit a source object."
+        },
+        {
+          "id": "AMD_UG903/virtual_clocks",
+          "quote": "For example, clk_virt has a 10 ns period and no attached netlist object. Omit the [<objects>] argument; -name is mandatory."
+        },
+        {
+          "id": "AMD_UG903/virtual_clocks",
+          "quote": "Define virtual clocks before using them with input and output delay constraints."
+        }
+      ]
+    },
+    "comments": "Easy title-word lookup: 'Virtual Clocks' in chapter 3 is the only section that says how to create one and that -name is mandatory. AMD_UG949/using_a_virtual_clock covers only when to use one (three other cases) and not how to define it, and AMD_UG912/clock has one line saying it is created without a source object but not the mandatory -name, so neither is listed as acceptable."
+  },
+  {
+    "name": "ref-ug903-input-vs-system-jitter",
+    "input": "What is the difference between input jitter and system jitter in Vivado timing constraints, which command sets each one, and can I set input jitter on a generated clock?",
+    "expected_output": "Input jitter is the difference between successive clock edges relative to ideal arrival times; it is set with set_input_jitter for each primary clock individually. It cannot be set directly on a generated clock: the timing engine computes the jitter a generated clock inherits from its master clock. System jitter is the overall jitter from power-supply noise, board noise or any extra system jitter, and set_system_jitter sets a single value for the entire design.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG903/input_jitter",
+        "AMD_UG903/system_jitter"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG903/input_jitter",
+          "quote": "Input jitter is the difference between successive clock edges relative to ideal arrival times."
+        },
+        {
+          "id": "AMD_UG903/input_jitter",
+          "quote": "Use set_input_jitter to specify input jitter for each primary clock individually. You cannot set input jitter directly on a generated clock. The timing engine computes the jitter that a generated clock inherits from its master clock."
+        },
+        {
+          "id": "AMD_UG903/system_jitter",
+          "quote": "System jitter is the overall jitter from power-supply noise, board noise, or any extra system jitter. Use set_system_jitter to set a single value for the entire design."
+        }
+      ]
+    },
+    "comments": "Two-section golden: the definition and scope of each kind of jitter stand in two sibling leaf sections under 'Clock Jitter' (whose own text holds neither). AMD_UG949/jitter, AMD_UG906/timing_path_summary and AMD_UG906/clock_uncertainty name the two commands, but none defines the two kinds of jitter or states that input jitter cannot be set on a generated clock, so they give only a part of the answer and are not listed as acceptable."
+  },
+  {
+    "name": "ref-ug903-set-input-delay-clock-fall",
+    "input": "What does the -clock_fall option of set_input_delay do, and how is it different from -rise and -fall?",
+    "expected_output": "-clock_fall applies the input delay to paths launched by the falling edge of the relative clock; without it Vivado uses only the rising edge. It must not be confused with -rise and -fall, which refer to the data edge.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG903/clock_fall_input_delay_command_option"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG903/clock_fall_input_delay_command_option",
+          "quote": "Use -clock_fall to apply the input delay to paths launched by the relative clock’s falling edge. Without this option, Vivado IDE uses only the rising edge."
+        },
+        {
+          "id": "AMD_UG903/clock_fall_input_delay_command_option",
+          "quote": "Do not confuse -clock_fall with -rise or -fall; those refer to the data edge."
+        }
+      ]
+    },
+    "comments": "Easy title-word lookup of a short leaf section in chapter 4. The twin section AMD_UG903/clock_fall_output_delay_command_option is about set_output_delay (paths captured, not launched) and AMD_UG949/rising_and_falling_reference_clock_edges states the rising-edge default and clock_fall but not the -rise/-fall distinction, so neither is a full duplicate and neither is listed as acceptable."
+  },
+  {
+    "name": "ref-ug903-exceptions-priority-order",
+    "input": "What is the exceptions priority in XDC when several timing exceptions (set_clock_groups, set_false_path, set_max_delay / set_min_delay, set_multicycle_path) overlap on the same path, and what decides between two exceptions of the same type?",
+    "expected_output": "When several timing exceptions overlap on the same path, the priority from highest to lowest is: clock groups (set_clock_groups), false path (set_false_path), maximum / minimum delay path (set_max_delay, set_min_delay), then multicycle paths (set_multicycle_path). Between exceptions of the same type, the more specific the constraint, the higher its precedence.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG903/exceptions_priority"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG949/timing_exceptions_precedence_and_priority_rules"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG903/exceptions_priority",
+          "quote": "If constraints overlap (for example, if several timing exceptions are applied to the same path), the priority from highest to lowest is the following:\n\n- 1. Clock groups (set_clock_groups)\n\n- 2. False path (set_false_path)\n\n- 3. Maximum delay path (set_max_delay) and Minimum Delay Path (set_min_delay)\n\n- 4. Multicycle paths (set_multicycle_path)"
+        },
+        {
+          "id": "AMD_UG903/exceptions_priority",
+          "quote": "For the same type of timing exception, the more specific the constraint, the higher its precedence."
+        }
+      ]
+    },
+    "comments": "Easy lookup with the title words 'exceptions priority' (UG903 chapter 7). The UG949 section states the same order (false path, max/min delay, multicycle, with set_clock_groups above them) and the same 'more specific wins' rule, so it is a real duplicate and is listed as acceptable."
+  },
+  {
+    "name": "ref-ug903-bus-skew-assertion-route-design",
+    "input": "The Gray-coded pointers of my asynchronous FIFO cross between two clocks that I already separated with set_clock_groups -asynchronous. If I add set_bus_skew on those pointer bits, is it one more timing exception that can conflict with the clock groups constraint, which implementation command actually optimizes for it, and why do I not see it in report_timing_summary?",
+    "expected_output": "The bus skew constraint is a timing assertion, not a timing exception: it does not interfere with timing exceptions such as set_clock_groups, set_false_path, set_max_delay or set_multicycle_path, or with their precedence. It is only optimized by the route_design command. The Timing Summary report (report_timing_summary) does not include bus skew constraints.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG903/about_bus_skew_constraints"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG903/about_bus_skew_constraints",
+          "quote": "Treat the bus skew constraint as a timing assertion, not a timing exception. It does not interfere with timing exceptions (set_clock_groups, set_false_path, set_max_delay, set_max_delay -datapath_only, set_multicycle_path) or their precedence."
+        },
+        {
+          "id": "AMD_UG903/about_bus_skew_constraints",
+          "quote": "The bus skew constraint is only optimized by the route_design command."
+        },
+        {
+          "id": "AMD_UG903/about_bus_skew_constraints",
+          "quote": "The Timing Summary report (report_timing_summary) does not include bus skew constraints."
+        }
+      ]
+    },
+    "comments": "Tests telling apart many bus skew sections (UG903 syntax / examples / dialog box, UG906 Report Bus Skew, UG949 CDC constraints): only 'About Bus Skew Constraints' holds all three facts, and the route_design fact is found nowhere else. Partial rivals, each with one of the three facts and so not acceptable: AMD_UG903/exceptions_priority (its note says set_bus_skew does not override and is not overridden by clock groups), AMD_UG906/report_bus_skew and AMD_UG906/verifying_timing_signoff (not in the Timing Summary)."
+  },
+  {
+    "name": "ref-ug903-case-analysis-inversion-and-disabled-arcs",
+    "input": "I applied set_case_analysis 1 to the select pin of a clock multiplexer. Is the value applied before or after the inversion on that pin (IS_INVERTED), and how can I list the timing arcs the timer has disabled as a result, limited to one hierarchical module?",
+    "expected_output": "Case analysis is applied before any optional pin inversion, and Vivado does not automatically adjust the case value for the inversion, so the user must specify the correct value. When case analysis is applied to the select signals of a multiplexer, the timing engine disables the arcs from the other data inputs to the output. The report_disable_timing command lists all arcs disabled automatically or manually, and its -cells option scopes the report to specific hierarchical modules.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG903/case_analysis",
+        "AMD_UG903/disabling_timing_arcs"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG903/case_analysis",
+          "quote": "Case analysis is applied before any optional pin inversion."
+        },
+        {
+          "id": "AMD_UG903/case_analysis",
+          "quote": "Vivado does not automatically adjust the case value based on inversion. It is your responsibility to specify the correct value."
+        },
+        {
+          "id": "AMD_UG903/disabling_timing_arcs",
+          "quote": "When case analysis is applied to the select signals, only one data input is allowed to propagate. The timing engine disables arcs from the other data inputs to the output to reflect this."
+        },
+        {
+          "id": "AMD_UG903/disabling_timing_arcs",
+          "quote": "Use the report_disable_timing command to list all arcs disabled automatically or manually."
+        },
+        {
+          "id": "AMD_UG903/disabling_timing_arcs",
+          "quote": "Note: You can scope report_disable_timing to specific hierarchical modules using the -cells option."
+        }
+      ]
+    },
+    "comments": "Two-section golden in UG903 chapter 5: the inversion rule stands only in 'Case Analysis', the report_disable_timing command and its -cells scope only in 'Disabling Timing Arcs'. AMD_UG949/case_analysis says nothing on inversion and AMD_UG949/disable_timing names report_disable_timing but not the -cells scope, so neither is listed as acceptable."
+  },
+  {
+    "name": "ref-ug904-multithreading-default-threads-os",
+    "input": "How many threads does Vivado use by default for multithreading on Windows and on Linux, and which Tcl parameter changes that limit?",
+    "expected_output": "The default maximum number of simultaneous threads depends on the OS: on Windows the limit is 2 and on Linux the default is 8. The limit is changed with the parameter general.maxThreads (set_param general.maxThreads <new limit>), and the new limit must be an integer from 1 to 8, inclusive.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG904/multithreading_with_the_vivado_tools"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG904/multithreading_with_the_vivado_tools",
+          "quote": "The default maximum number of simultaneous threads depends on the OS. For Windows systems, the limit is 2; for Linux systems the default is 8. You can change the limit by using a parameter called general.maxThreads."
+        },
+        {
+          "id": "AMD_UG904/multithreading_with_the_vivado_tools",
+          "quote": "Vivado% set_param general.maxThreads <new limit>"
+        },
+        {
+          "id": "AMD_UG904/multithreading_with_the_vivado_tools",
+          "quote": "where the new limit must be an integer from 1 to 8, inclusive."
+        }
+      ]
+    },
+    "comments": "Chapter 1 fact lookup using the title word 'multithreading'. Only this section gives the per-OS defaults (Windows 2, Linux 8); AMD_UG901/multi_threading_in_rtl_synthesis names general.maxThreads and the 1 to 8 range but not the OS defaults, so it is not listed as acceptable."
+  },
+  {
+    "name": "ref-ug904-router-tns-cleanup-option",
+    "input": "Vivado's router seems to work only on the worst failing path and leaves many other paths failing. Which router option adds a pass that tries to fix all the failing paths to bring the total negative slack down, what does it cost, and when is it recommended?",
+    "expected_output": "For optimal run time, the router focuses on improving the Worst Negative Slack (WNS) path rather than reducing the Total Negative Slack (TNS). The -tns_cleanup option invokes an optional phase at the end of routing in which the router attempts to fix all failing paths to reduce the TNS; it might reduce TNS at the expense of run time but might not affect WNS. It is recommended when you intend to follow router runs with post-route physical optimization.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG904/using_other_route_design_options"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG904/using_other_route_design_options",
+          "quote": "For optimal run time, the router focuses on improving the Worst Negative Slack (WNS) path as opposed to reducing the Total Negative Slack (TNS)."
+        },
+        {
+          "id": "AMD_UG904/using_other_route_design_options",
+          "quote": "The -tns_cleanup option invokes an optional phase at the end of routing, during which the router attempts to fix all failing paths to reduce the TNS. Consequently, this option might reduce TNS at the expense of run time but might not affect WNS."
+        },
+        {
+          "id": "AMD_UG904/using_other_route_design_options",
+          "quote": "Use the -tns_cleanup option during routing when you intend to follow router runs with post-route physical optimization."
+        }
+      ]
+    },
+    "comments": "Chapter 2, route_design options: the request describes the symptom in the user's own words and never names the option or the command, so the walker must reach 'Using Other route_design Options' under route_design > Using Directives. AMD_UG904/route_design only lists -tns_cleanup in the syntax, AMD_UG904/slr_crossing_optimization describes the phys_opt_design switch of the same name, and AMD_UG949/choose_a_high_quality_reference_checkpoint has one line naming it without the cost or the recommendation, so none is acceptable."
+  },
+  {
+    "name": "ref-ug904-incremental-reuse-thresholds-auto",
+    "input": "With read_checkpoint -incremental, how much cell reuse does Vivado typically need before it really runs the incremental place and route flow, and what stricter matching and WNS targets does the automatic incremental flow set?",
+    "expected_output": "Even when incremental mode is selected, the tool might not run the full incremental flow if the design changed too much; incremental implementation is typically run if cell reuse is above 80%. The automatic incremental flow sets higher targets during read_checkpoint -incremental: 94% cell matching, 90% net matching and WNS >= -0.250 ns.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG904/incremental_mode",
+        "AMD_UG904/automatic_incremental"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG904/incremental_mode",
+          "quote": "When incremental mode is selected by the user, the tool might still not run the full incremental flow if it determines the design change to too much. Incremental implementation is typically run if cell reuse is above 80%."
+        },
+        {
+          "id": "AMD_UG904/automatic_incremental",
+          "quote": "Automatic Incremental Implementation is designed to leverage the faster compile times of incremental implementation whilst not impacting quality of results such as WNS. It is a subset of the full incremental flow with tighter controls to ensure performance does not degrade."
+        },
+        {
+          "id": "AMD_UG904/automatic_incremental",
+          "quote": "Setting higher targets for WNS and reuse during the read_checkpoint -incremental phase. - 94% cell matching - 90% net matching - WNS >= -0.250 ns"
+        }
+      ]
+    },
+    "comments": "Chapter 2, incremental implementation; the answer needs TWO sections: the 80% cell reuse figure is only in 'Incremental Mode', the 94% / 90% / -0.250 ns targets are in its child 'Automatic Incremental'. AMD_UG949/choose_a_high_quality_reference_checkpoint repeats the 94% and 90% matching thresholds but has no 80% figure and words the WNS condition the opposite way ('rejected unless WNS is less than -0.250 ns'), so it is not acceptable; AMD_UG949/automatic_incremental_implementation_mode and AMD_UG904/further_options name the flow but give no thresholds."
+  },
+  {
+    "name": "ref-ug904-vivado-eco-flow-what-and-checkpoint",
+    "input": "What is an ECO in the Vivado ECO flow, what is the advantage of that flow, and what does it have to be run on?",
+    "expected_output": "Engineering change orders (ECOs) are modifications to the post-implementation netlist, made with the intent to implement the changes with minimal impact to the original design. The advantage of the ECO flow is fast turn-around time, because it uses the incremental place and route features of the Vivado tool. ECOs only work on design checkpoints, and the ECO Layout is only available after a design checkpoint is open in the Vivado IDE.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG904/vivado_eco_flow"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG904/vivado_eco_flow",
+          "quote": "Engineering change orders (ECOs) are modifications to the post implementation netlist with the intent to implement the changes with minimal impact to the original design."
+        },
+        {
+          "id": "AMD_UG904/vivado_eco_flow",
+          "quote": "The advantage of the ECO flow is fast turn-around time by taking advantage of the incremental place and route features of the Vivado tool."
+        },
+        {
+          "id": "AMD_UG904/vivado_eco_flow",
+          "quote": "IMPORTANT! ECOs only work on design checkpoints. The ECO Layout is only available after a design checkpoint is open in the Vivado IDE."
+        }
+      ]
+    },
+    "comments": "Chapter 3 lookup with the title words 'Vivado ECO Flow'. The answer is in the introduction (own text) of that section, which has four subsections; the child 'ECO Flow Chart' only describes the step order, and the two AMD_UG949 sections that mention ECO only point to UG904, so nothing else is acceptable."
+  },
+  {
+    "name": "ref-ug906-setup-hold-slack-equations",
+    "input": "How does Vivado calculate setup slack and hold slack for a timing path, and is clock uncertainty added to or subtracted from the data required time in each case?",
+    "expected_output": "Setup slack is the data required time minus the data arrival time, where the required time is the capture edge time plus the destination clock path delay minus clock uncertainty minus setup time. Hold slack is the data arrival time minus the data required time, where the required time is the capture edge time plus the destination clock path delay plus clock uncertainty plus hold time. So clock uncertainty is subtracted from the required time for setup and added to it for hold; hold slack is positive when the new data arrives after the required time.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG906/setup_recovery_relationship",
+        "AMD_UG906/hold_removal_relationship"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG906/setup_recovery_relationship",
+          "quote": "Data required time (setup) = capture edge time + destination clock path delay - clock uncertainty - setup time"
+        },
+        {
+          "id": "AMD_UG906/setup_recovery_relationship",
+          "quote": "Slack (setup) = data required time - data arrival time"
+        },
+        {
+          "id": "AMD_UG906/hold_removal_relationship",
+          "quote": "Data required time (hold) = capture edge time + destination clock path delay + clock uncertainty + hold time"
+        },
+        {
+          "id": "AMD_UG906/hold_removal_relationship",
+          "quote": "Slack (hold) = data arrival time ﹣ data required time As the equation shows, the hold slack is positive when the new data arrives after the required time."
+        }
+      ]
+    },
+    "comments": "Two-section golden: the setup equation stands only in Setup/Recovery Relationship and the hold equation only in Hold/Removal Relationship. AMD_UG906/timing_path_summary gives the two bare slack formulas but not the required-time terms or the sign of clock uncertainty, so it is not listed as acceptable; the sibling sections 'Setup/Recovery (Max Delay Analysis)' and 'Hold/Removal (Min Delay Analysis)' hold only the corner combinations."
+  },
+  {
+    "name": "ref-ug906-clock-pessimism-removal",
+    "input": "What is clock pessimism removal (CPR) in Vivado timing analysis, and how is it applied in setup analysis versus hold analysis?",
+    "expected_output": "The tool analyzes the source and destination clocks with different delays even on their shared section, which adds pessimism to the skew computation; it compensates for this with a delay called clock pessimism removal (CPR). In max delay analysis (setup/recovery) the tool adds CPR to the destination clock path delay, and in min delay analysis (hold/removal) it subtracts CPR from the destination clock path delay.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG906/clock_pessimism_removal"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG906/clock_pessimism_removal",
+          "quote": "As illustrated in the following figure, the tool analyzes the source and destination clocks with different delays, even on their common circuitry."
+        },
+        {
+          "id": "AMD_UG906/clock_pessimism_removal",
+          "quote": "This delay difference on the shared section introduces additional pessimism into the skew computation. To avoid unrealistic slack, the tool compensates for this pessimism using a delay called clock pessimism removal (CPR)."
+        },
+        {
+          "id": "AMD_UG906/clock_pessimism_removal",
+          "quote": "Max Delay Analysis (Setup/Recovery): The tool adds CPR to the destination clock path delay."
+        },
+        {
+          "id": "AMD_UG906/clock_pessimism_removal",
+          "quote": "Min Delay Analysis (Hold/Removal): The tool subtracts CPR from the destination clock path delay."
+        }
+      ]
+    },
+    "comments": "Easy: the request uses the section title. Only this section states the add (setup) / subtract (hold) rule; AMD_UG906/timing_path_summary only describes the CPR field of the report and the TIMING-12 methodology check (CRPR disabled) is a different topic, so neither is acceptable."
+  },
+  {
+    "name": "ref-ug906-partial-input-delay-check",
+    "input": "One of my input ports has set_input_delay -max but no -min value. Which check in the Vivado timing summary reports this, and what does it mean for the setup and hold analysis of that port?",
+    "expected_output": "The partial_input_delay check of the Check Timing section reports input ports that have only a min or only a max input delay constraint, but not both. Such paths are excluded from either setup or hold analysis.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG906/check_timing_section"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG906/check_timing_section",
+          "quote": "partial_input_delay: Reports input ports that have only a min or max input delay constraint, but not both. These paths are excluded from either setup or hold analysis."
+        },
+        {
+          "id": "AMD_UG906/check_timing_section",
+          "quote": "The Check Timing section of the Timing Summary Report lists issues related to missing or incomplete timing constraints."
+        }
+      ]
+    },
+    "comments": "Hard: the user describes the situation in own words and does not name check_timing; the answer is one bullet of the Check Timing section of the timing summary report. Tempting rivals do not hold it: AMD_UG949 'No Input/Output Delays and Partial Input/Output Delays' only says all I/O ports must be constrained, and AMD_UG903 'Min and Max Input Delay Command Options' only says what -min and -max are for (the term partial_input_delay occurs in no other section)."
+  },
+  {
+    "name": "ref-ug906-async-reset-synchronizer-multiple-sync",
+    "input": "For an asynchronous reset synchronizer, is it OK to synchronize the same reset several times inside one destination clock domain, and how does the Vivado CDC report flag that?",
+    "expected_output": "In general no: multiple synchronizations of the same reset signal inside the destination clock domain should be avoided, because parts of the destination logic can exit reset at different times, potentially placing the system in an unknown state. The CDC report flags this as a critical CDC-11 violation (fanout from launch flop to destination clock). Certain scenarios do allow it safely: the FIFO Generator IP handles reset synchronization by entering reset asynchronously and exiting reset synchronously, and in such cases the CDC-11 violations reported for reset fanout can be ignored.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG906/asynchronous_reset_synchronizer"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG906/asynchronous_reset_synchronizer",
+          "quote": "Avoid multiple synchronizations of the same reset signal inside the destination clock domain. Multiple synchronizations can cause parts of the destination logic to exit reset at different times, potentially placing the system in an unknown state. This issue is reported as a critical CDC-11 violation (fanout from launch flop to destination clock)."
+        },
+        {
+          "id": "AMD_UG906/asynchronous_reset_synchronizer",
+          "quote": "However, certain scenarios allow safe multiple synchronizations of the reset signal"
+        },
+        {
+          "id": "AMD_UG906/asynchronous_reset_synchronizer",
+          "quote": "The FIFO Generator IP safely handles reset synchronization by entering reset asynchronously and exiting reset synchronously."
+        },
+        {
+          "id": "AMD_UG906/asynchronous_reset_synchronizer",
+          "quote": "In such cases using the FIFO Generator IP, you can ignore CDC-11 violations reported for reset fanout."
+        }
+      ]
+    },
+    "comments": "Easy: the request uses the section title (a CDC topology under Report Clock Domain Crossings). Only this section ties repeated reset synchronization to CDC-11 and gives the FIFO Generator IP exception; AMD_UG906/fanout describes the general fanout case and points back here, and the CDC rules table only lists CDC-11 as 'a fanout has been detected before a synchronization circuit', so neither is acceptable. AMD_UG974 xpm_cdc_async_rst has a similar title but holds no text on CDC-11 or repeated synchronization."
+  },
+  {
+    "name": "ref-ug906-timing-10-missing-async-reg",
+    "input": "What does the methodology check TIMING-10 \"Missing Property on Synchronizer\" mean, and how do I resolve it?",
+    "expected_output": "TIMING-10 is triggered when at least one of the first two registers of a synchronizer is missing the ASYNC_REG property. Synchronizer registers must have ASYNC_REG set to TRUE so that the cells are preserved through logic optimization in synthesis and implementation and so that placement is optimized for better MTBF. To resolve it, add the ASYNC_REG constraint to each stage of the logic synchronizer; report_cdc gives a detailed list of CDC violations.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG906/description_10",
+        "AMD_UG906/resolution_10"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG906/message_10",
+        "AMD_UG906/example_10"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG906/description_10",
+          "quote": "Synchronizer registers must have the ASYNC_REG property set to TRUE to preserve the cells through logic optimization during synthesis and implementation, and to optimize placement for improved mean time between failure (MTBF) statistics."
+        },
+        {
+          "id": "AMD_UG906/description_10",
+          "quote": "The TIMING-10 violation is triggered when at least one of the first two synchronizer registers is missing the ASYNC_REG property."
+        },
+        {
+          "id": "AMD_UG906/resolution_10",
+          "quote": "Add the ASYNC_REG constraint to each stage of the logic synchronizer. For a detailed list of CDC violations, run report_cdc."
+        }
+      ]
+    },
+    "comments": "Asked by check id and name, but the answer is split over two children titled only \"Description\" and \"Resolution\" under the TIMING-10 heading (which has no own text), so the walker must pick the right pair among 57 identically titled ones. The Message and Example children of the same check restate part of it; the ASYNC_REG property sections in UG912 / UG901 / UG903 describe the property but not this check."
+  },
+  {
+    "name": "ref-ug906-route-with-hold-checks-off",
+    "input": "I think the router's detours to fix hold are what breaks my setup timing. How can I re-route the placed design once with hold checks switched off to prove it, and what do I compare afterwards?",
+    "expected_output": "Read the post-placed checkpoint into Vivado, add a constraint to disable all hold checks, run the routing process and generate a timing summary. Then compare the WNS values with and without hold checks: a significant difference indicates the hold violations might be large enough to affect setup paths. The constraint is for testing only and must be removed before the production design is released.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG906/method_1_routing_without_hold_fixing"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG906/method_1_routing_without_hold_fixing",
+          "quote": "Read the post-placed checkpoint into Vivado."
+        },
+        {
+          "id": "AMD_UG906/method_1_routing_without_hold_fixing",
+          "quote": "Add a constraint to disable all hold checks:"
+        },
+        {
+          "id": "AMD_UG906/method_1_routing_without_hold_fixing",
+          "quote": "CAUTION! Use this constraint only for testing. Do not use it in production or deliver it to another designer. Remove it before releasing the production design."
+        },
+        {
+          "id": "AMD_UG906/method_1_routing_without_hold_fixing",
+          "quote": "Run the routing process:"
+        },
+        {
+          "id": "AMD_UG906/method_1_routing_without_hold_fixing",
+          "quote": "Generate a timing summary:"
+        },
+        {
+          "id": "AMD_UG906/method_1_routing_without_hold_fixing",
+          "quote": "Compare the WNS values with and without hold checks. A significant difference indicates the hold violations might be large enough to affect setup paths."
+        }
+      ]
+    },
+    "comments": "Chapter 7, in the user's own words. Only \"Method 1: Routing without Hold Fixing\" holds this procedure; the walker must go below its parent (which only names the two methods) and not stop at Method 2 (report_timing -hold on the worst setup path), UG904 Hold-Fixing or UG949 \"Fixing Large Hold Violations Prior to Routing\" (phys_opt_design options), none of which describe the experiment."
+  },
+  {
+    "name": "ref-ug906-rqs-util-10-incomplete-case",
+    "input": "What does the QoR suggestion RQS_UTIL-10 \"Incomplete Case Statement Increasing Control Sets\" mean, and how should I change the case statement in my RTL to resolve it?",
+    "expected_output": "When a case statement is incomplete, the output retains its previous state, which infers a clock enable. Define all states in the case statement to avoid increasing control sets; for any additional states, assign the output to a previously used signal, a constant 1 or a constant 0 so that no unnecessary logic is added.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG906/rqs_util_10_incomplete_case_statement_increasing"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG949/creating_clock_enables"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG906/rqs_util_10_incomplete_case_statement_increasing",
+          "quote": "When case statements are incomplete, the output retains its previous state, which infers a clock enable. Define all states in the case statement to avoid increasing control sets. For any additional states, assign the output to a previously used signal, a constant 1, or a constant 0 to prevent adding unnecessary logic."
+        }
+      ]
+    },
+    "comments": "Easy: the request repeats the section title in appendix B. The rule stands in that section's own text although it has two subsections (Verilog and VHDL before/after code, which show the change but do not state the rule), so the walker must read the parent itself. UG949 \"Creating Clock Enables\" states the same rule in general terms (incomplete conditional in a synchronous block infers a clock enable; close it off with a constant; control set count) and is acceptable."
+  },
+  {
+    "name": "ref-ug907-toggle-rate-definition-clock-nets",
+    "input": "What does toggle rate mean in Vivado power analysis, and what toggle rate does a clock net have?",
+    "expected_output": "Toggle rate is the rate at which the output of a synchronous logic element switches with respect to a given clock input, modeled as a percentage between 0 and 100%, where 100% means the output toggles on average once during every clock cycle. For clock nets the toggle rate is always 200%, which means the net toggles twice in a cycle.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG907/toggle_rate"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG907/toggle_rate",
+          "quote": "Toggle rate (%) is the rate at which the output of a synchronous logic element switches with respect to a given clock input. It is modeled as a percentage between 0 - 100%. A toggle rate of 100% means that on average the output toggles once during every clock cycle."
+        },
+        {
+          "id": "AMD_UG907/toggle_rate",
+          "quote": "The toggle rate for clock nets is always 200%, which means that the net toggles twice in a cycle."
+        }
+      ]
+    },
+    "comments": "Tests a title-word lookup in the Power Terminology part of chapter 1. Only AMD_UG907/toggle_rate defines the term and holds the 200% value for clock nets (a text search for '200%' finds no other section); the sibling Signal Rate section and Netlist Element Activity only use the term."
+  },
+  {
+    "name": "ref-ug907-set-power-opt-vs-power-opt-design-placement",
+    "input": "Does set_power_opt -cell_types {bram reg} run Vivado's power optimization by itself, or is another command needed? And if keeping timing is my main goal, should the power optimization step run before or after placement?",
+    "expected_output": "set_power_opt does not run the optimization: it is used only for targeting it, and the power_opt_design command is needed to enable the power optimization step. Power optimization can run pre-place or post-place; the pre-place step focuses on maximizing power saving and could degrade timing in rare cases. If preserving timing is the primary goal, the post-place step is the recommended option, because it performs only those power optimizations that preserve timing.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG907/setting_power_optimization_constraints",
+        "AMD_UG907/running_power_optimization"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG949/running_power_optimization",
+        "AMD_UG904/power_opt_design"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG907/setting_power_optimization_constraints",
+          "quote": "You need to use the power_opt_design  command to enable the power optimization step. The set_power_opt  command is used only for targeting the optimization."
+        },
+        {
+          "id": "AMD_UG907/running_power_optimization",
+          "quote": "The pre-place power optimization step focuses on maximizing power saving. This could result in timing degradation in rare cases."
+        },
+        {
+          "id": "AMD_UG907/running_power_optimization",
+          "quote": "If preserving timing is the primary goal, the post-place power optimization step is the recommended option. This step performs only those power optimizations that preserve timing."
+        }
+      ]
+    },
+    "comments": "Two-section golden: the role of set_power_opt (only targets; power_opt_design enables the step) is in Setting Power Optimization Constraints, the pre-place / post-place advice is in Running Power Optimization. AMD_UG949/running_power_optimization repeats the pre-place / post-place paragraph almost word for word, and AMD_UG904/power_opt_design states that power_opt_design optimizes and set_power_opt configures it, so each covers one half and is listed as acceptable."
+  },
+  {
+    "name": "ref-ug907-internally-generated-reset-activity",
+    "input": "My reset is not a top-level port: it is produced inside the design by a reset stretcher that follows the MMCM lock. What switching activity does Vivado's Report Power assume for such a reset, and what should I do about it?",
+    "expected_output": "Report Power only identifies as global resets the ports that are directly connected to Reset pins of leaf primitives; when logic is involved to generate the reset, it is not aware of the design intent and applies no default switching information. The reset activity is then derived from the generated logic by a probabilistic computation and propagation algorithm, which at times results in unexpected switching activity on reset nets. The guide recommends supplying the correct switching information on these nets, in the Power tab of the Net Properties window or with a set_switching_activity command (the example uses -static_probability 0.01 -signal_rate 2).",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG907/global_and_regional_resets"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG907/global_and_regional_resets",
+          "quote": "It uses a very conservative and safe way to identify the global resets - the ports which are directly connected to Reset pins of leaf primitives."
+        },
+        {
+          "id": "AMD_UG907/global_and_regional_resets",
+          "quote": "When there is logic involved to generate Reset, Report Power is not aware of design intent and does not apply any default switching information on it."
+        },
+        {
+          "id": "AMD_UG907/global_and_regional_resets",
+          "quote": "In this situation, the Reset activity information is derived from the generated logic using a probabilistic computation and propagation algorithm."
+        },
+        {
+          "id": "AMD_UG907/global_and_regional_resets",
+          "quote": "At times, the probabilistic algorithm lags handling of specific logic blocks, such as deep nested feedback logic. This results in unexpected switching activity on Reset nets."
+        },
+        {
+          "id": "AMD_UG907/global_and_regional_resets",
+          "quote": "Make sure to supply the correct switching information on global/regional Reset nets."
+        },
+        {
+          "id": "AMD_UG907/global_and_regional_resets",
+          "quote": "If you are aware of global reset nets, set activity rates directly on these nets in the Power tab of the Net Properties window."
+        },
+        {
+          "id": "AMD_UG907/global_and_regional_resets",
+          "quote": "set_switching_activity -static_probability 0.01 -signal_rate 2"
+        }
+      ]
+    },
+    "comments": "The request is in the user's own words (reset stretcher after MMCM lock) and must be told apart from several reset-related sections in the same guide: Deassertion of Resets, Further Refining Control Signal Activity, Example 3 and Vectorless Power Analysis. Only Global and Regional Resets (chapter 4, under Control Signals) treats resets generated by internal logic; Vectorless Power Analysis gives only the default for a reset that is a primary input, so it is not listed as acceptable."
+  },
+  {
+    "name": "ref-ug912-cell-leaf-vs-hierarchical",
+    "input": "In a Vivado netlist, what is the difference between a leaf-cell and a hierarchical cell, and which properties of a CELL object define the type of a leaf-cell?",
+    "expected_output": "A leaf-cell is a primitive, or a primitive macro, with no further logic detail in the netlist. A hierarchical cell is a module or block that contains one or more additional levels of logic and eventually concludes at leaf-cells. The type of a leaf-cell is defined by the PRIMITIVE_GROUP, PRIMITIVE_SUBGROUP and PRIMITIVE_TYPE properties.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG912/cell"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG912/cell",
+          "quote": "A leaf-cell is a primitive, or a primitive macro, with no further logic detail in the netlist. A hierarchical cell is a module or block that contains one or more additional levels of logic, and eventually concludes at leaf-cells."
+        },
+        {
+          "id": "AMD_UG912/cell",
+          "quote": "There are different types of leaf-cell objects, defined by the PRIMITIVE_GROUP, PRIMITIVE_SUBGROUP, and PRIMITIVE_TYPE properties as enumerated below."
+        }
+      ]
+    },
+    "comments": "Chapter 2 object lookup that uses the title word CELL; both facts stand in the first 12,000 characters of the CELL section's own text. AMD_UG912/bd_cell uses the same two terms but for block design (IP integrator) cells and has no PRIMITIVE_* properties, so it is not acceptable."
+  },
+  {
+    "name": "ref-ug912-clock-placement-drc-to-warning",
+    "input": "Which Vivado property turns a clock placement DRC from an error into a warning so the clock can be routed over normal fabric routing? On which nets must it be set, and what values does it take on 7 series devices?",
+    "expected_output": "The property is CLOCK_DEDICATED_ROUTE: setting it to FALSE downgrades the placement DRC to a warning and lets the router use fabric routing. It applies to nets directly connected to the input of a global clock buffer, and must be set on the net segment at the highest level of the design hierarchy. On 7 series devices the values are TRUE (default clock placement and routing), BACKBONE (driver and loads in the same CMT column, still on dedicated global clock routing) and FALSE (driver and loads anywhere, routed with both global clock and standard fabric routing resources).",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG912/clock_dedicated_route"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG912/clock_dedicated_route",
+          "quote": "CLOCK_DEDICATED_ROUTE=FALSE downgrades the placement DRC to a warning and lets the Vivado router use fabric routing to connect from a clock-capable IO (CCIO) to a global clock resource such as an MMCM."
+        },
+        {
+          "id": "AMD_UG912/clock_dedicated_route",
+          "quote": "Nets (get_nets) directly connected to the input of a global clock buffer (BUFG, BUFGCE, BUFGMUX, BUGCTRL)."
+        },
+        {
+          "id": "AMD_UG912/clock_dedicated_route",
+          "quote": "CLOCK_DEDICATED_ROUTE must be set on a net segment at the highest level of design hierarchy, or the top-level net."
+        },
+        {
+          "id": "AMD_UG912/clock_dedicated_route",
+          "quote": "7 series devices: - TRUE: Default clock placement and routing."
+        },
+        {
+          "id": "AMD_UG912/clock_dedicated_route",
+          "quote": "BACKBONE: Clock driver and load(s) must be placed in the same Clock Management Tile (CMT) column. The clock routing still uses dedicated global clock routing resources."
+        },
+        {
+          "id": "AMD_UG912/clock_dedicated_route",
+          "quote": "FALSE: Clock driver and load(s) can be placed anywhere in the device. The clock net can be routed with both global clock routing resources, and standard fabric routing resources."
+        }
+      ]
+    },
+    "comments": "The request does not name the property, and three guides have a section on it. Only AMD_UG912/clock_dedicated_route states the DRC downgrade, the applicable nets and the 7 series value list; AMD_UG903/clock_dedicated_route has no values, nets or DRC text, and AMD_UG949/using_the_clock_dedicated_route_constraint only tabulates the UltraScale values, so neither is acceptable."
+  },
+  {
+    "name": "ref-ug912-package-pin-and-iostandard-xdc",
+    "input": "What is the XDC syntax to assign a top-level port to a physical pin of the device package and to set its I/O standard? Does every port need an I/O standard before a bitstream can be created?",
+    "expected_output": "A top-level port is placed on a physical package pin with set_property PACKAGE_PIN pin_name [get_ports port_name]. Its I/O standard is set with set_property IOSTANDARD value [get_ports port_name]. An IOSTANDARD must be explicitly defined on all ports in an I/O bank before Vivado will create a bitstream.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG912/package_pin_2",
+        "AMD_UG912/iostandard"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG912/package_pin_2",
+          "quote": "PACKAGE_PIN defines a specific assignment, or placement, of a top-level port in the logical design to a physical package pin on the device."
+        },
+        {
+          "id": "AMD_UG912/package_pin_2",
+          "quote": "set_property PACKAGE_PIN pin_name [get_ports port_name]"
+        },
+        {
+          "id": "AMD_UG912/iostandard",
+          "quote": "set_property IOSTANDARD value [get_ports port_name]"
+        },
+        {
+          "id": "AMD_UG912/iostandard",
+          "quote": "You must explicitly define an IOSTANDARD on all ports in an I/O Bank before Vivado Design Suite will create a bitstream from the design."
+        }
+      ]
+    },
+    "comments": "Needs two chapter 3 property sections, and each must be told apart from a chapter 2 object section with (nearly) the same title: AMD_UG912/package_pin and AMD_UG912/io_standard describe the objects and give no set_property syntax. AMD_UG903/placement_constraints and AMD_UG903/i_o_constraints only name the two properties in a list, without syntax or the bitstream rule."
+  },
+  {
+    "name": "ref-ug949-reset-clock-enable-precedence",
+    "input": "In AMD devices, does the set/reset or the clock enable of a register take precedence, and in which order should I code the reset and the enable in a clocked process?",
+    "expected_output": "In AMD devices all registers are built so that set/reset takes precedence over clock enable, for both asynchronous and synchronous set/reset. AMD recommends always coding the set/reset before the enable in the if/else constructs of a synchronous block. Coding the clock enable first forces the reset into the data path and creates additional logic.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG949/reset_and_clock_enable_precedence"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG949/reset_and_clock_enable_precedence",
+          "quote": "In AMD devices, all registers are built to have set/reset take precedence over clock enable, whether an asynchronous or synchronous set/reset is described. In order to obtain the most optimal result, AMD recommends that you always code the set/reset before the enable (if deemed necessary) in the if/else constructs within a synchronous block."
+        },
+        {
+          "id": "AMD_UG949/reset_and_clock_enable_precedence",
+          "quote": "Coding a clock enable first forces the reset into the data path and creates additional logic."
+        }
+      ]
+    },
+    "comments": "Easy lookup with the words of the section title (reset, clock enable, precedence); the leaf sits four levels deep under RTL Coding Guidelines > Control Signals and Control Sets > Clock Enables. A text search over all documents found the register precedence rule and the coding order only in this section (UG901 does not state it), so there is no acceptable duplicate."
+  },
+  {
+    "name": "ref-ug949-power-up-reset-vs-initial-value",
+    "input": "Do I have to code a global reset in my VHDL only so that the flip-flops come up in a known state after the FPGA is configured? If not, how do I give a register its start value?",
+    "expected_output": "No. AMD devices have a dedicated global set/reset signal (GSR) that sets the initial value of all sequential cells at the end of device configuration, so every register is in a known state and a global reset coded only for power-up initialization is not necessary. The GSR initializes each register to the initial value specified in the HDL code, for example in the signal declaration (signal reg1 : std_logic := '0';). Register initialization is inferable by all major synthesis tools, which lessens the need to add a reset just for initialization.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG949/when_and_where_to_use_a_reset",
+        "AMD_UG949/initialization_of_all_inferred_registers_srls_an"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG901/flip_flops_and_registers_initialization",
+        "AMD_UG901/vhdl_initial_values_and_operational_set_reset",
+        "AMD_UG901/initializing_registers_example_one_vhdl",
+        "AMD_UG901/initializing_registers_example_two_vhdl",
+        "AMD_UG901/coding_guidelines"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG949/when_and_where_to_use_a_reset",
+          "quote": "AMD devices have a dedicated global set/reset signal (GSR). This signal sets the initial value of all sequential cells in hardware at the end of device configuration."
+        },
+        {
+          "id": "AMD_UG949/when_and_where_to_use_a_reset",
+          "quote": "Every register will be at a known state at the end of configuration. Therefore, it is not necessary to code a global reset for the sole purpose of initializing a device on power up."
+        },
+        {
+          "id": "AMD_UG949/initialization_of_all_inferred_registers_srls_an",
+          "quote": "The GSR net initializes all registers to the specified initial value in the HDL code."
+        },
+        {
+          "id": "AMD_UG949/initialization_of_all_inferred_registers_srls_an",
+          "quote": "Initialization of registers is completely inferable by all major device synthesis tools. This lessens the need to add a reset for the sole purpose of initialization, and makes the RTL code more closely match the implemented design in functional simulation, as all synchronous elements start with a known value in the device after configuration."
+        },
+        {
+          "id": "AMD_UG949/initialization_of_all_inferred_registers_srls_an",
+          "quote": "signal reg1 : std_logic := '0'; -- specifying register1 to start as a zero"
+        }
+      ]
+    },
+    "comments": "Two-section golden: the 'no reset needed for power-up' half is stated explicitly only in When and Where to Use a Reset, the 'initial value in the HDL' half in Initialization of All Inferred Registers, SRLs, and Memories, a different branch of chapter 3. The UG901 sections are acceptable as substitutes for one half each: the initialization sections and the two VHDL examples give the declaration default value (second half), and Coding Guidelines says to avoid operational set/reset in favour of an initial content (first half, less explicit)."
+  },
+  {
+    "name": "ref-ug949-clocking-before-pinout",
+    "input": "For a new FPGA board, should I freeze the pin assignment first and sort out the MMCMs and clock buffers afterwards, or the other way round?",
+    "expected_output": "The other way round: AMD recommends selecting the clocking resources as one of the first steps of the design, well before pinout selection. The clocking selections can dictate a particular pinout and can also direct logic placement, especially for stacked silicon interconnect (SSI) technology devices.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG949/clock_resource_planning_and_assignment"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG949/clock_resource_planning_and_assignment",
+          "quote": "AMD recommends that you select clocking resources as one of the first steps of your design, well before pinout selection. Your clocking selections can dictate a particular pinout and can also direct logic placement for that logic, especially for stacked silicon interconnect (SSI) technology devices."
+        }
+      ]
+    },
+    "comments": "Chapter 2 (board and device planning) question in the user's own words (MMCMs, clock buffers, freeze the pin assignment) instead of the title words 'Clock Resource Planning and Assignment'. The retriever must tell this section apart from the neighbouring Pin Assignment / Pinout Selection sections and from Clocking Guidelines in chapter 3, which I opened and which do not state the order; a text search found the 'before pinout selection' recommendation only here."
+  },
+  {
+    "name": "ref-ug949-multicycle-endpoint-pin-not-cell",
+    "input": "I put a set_multicycle_path with -to on a register cell, and now the path into its clock enable is relaxed too, although the enable can change on every clock cycle. Why does this happen, and what should the -to object be?",
+    "expected_output": "When a multicycle path constraint is attached to a cell instead of a pin, all the valid endpoint pins of that cell are considered, including the EN (clock enable) pin. AMD recommends specifying the endpoint pin instead of just the cell (or clock): only the data pin, for example REGB/D, should be constrained, not the EN pin, because it can change at every clock cycle.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG949/common_mistakes"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG949/common_mistakes",
+          "quote": "For this reason, AMD recommends that you specify the endpoint pin instead of just the cell (or clock)."
+        },
+        {
+          "id": "AMD_UG949/common_mistakes",
+          "quote": "Only the REGB/D pin should be constrained by the multicycle path exception, not the EN pin because it can change at every clock cycle. If the constraint is attached to a cell instead of a pin, all the valid endpoint pins are considered for the constraints, including the EN (clock enable) pin."
+        }
+      ]
+    },
+    "comments": "Chapter 4. Tests whether the walk reaches the generically titled 'Common Mistakes' section under 'Adding Multicycle Path Constraints' from a symptom in the user's own words. Only this section states the cell-versus-pin endpoint rule (the UG903 multicycle sections and UG906 TIMING-46 were checked and do not)."
+  },
+  {
+    "name": "ref-ug949-incremental-directive-target-wns",
+    "input": "What target WNS does each incremental directive (RuntimeOptimized, TimingClosure, Quick) give the incremental implementation flow?",
+    "expected_output": "The target WNS decides whether the implementation tools try to close timing or only try to reach the same level of timing closure as the reference checkpoint. RuntimeOptimized targets the same WNS as the reference checkpoint, TimingClosure targets 0.000, and with Quick the flow is not timing driven and placement is driven by related logic.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG949/incremental_directives_and_target_wns"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG949/select_incremental_implementation_directives_for",
+        "AMD_UG904/incremental_directives"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG949/incremental_directives_and_target_wns",
+          "quote": "The target WNS determines whether the implementation tools try to close timing or only try to achieve the same level of timing closure as the reference checkpoint."
+        },
+        {
+          "id": "AMD_UG949/incremental_directives_and_target_wns",
+          "quote": "RuntimeOptimized Same as the reference checkpoint"
+        },
+        {
+          "id": "AMD_UG949/incremental_directives_and_target_wns",
+          "quote": "TimingClosure 0.000"
+        },
+        {
+          "id": "AMD_UG949/incremental_directives_and_target_wns",
+          "quote": "Flow is not timing driven, and placement is driven by related logic"
+        }
+      ]
+    },
+    "comments": "Chapter 5. The request uses the words of the section title, and the section's table gives the target WNS per directive. Two real duplicates are acceptable: the chapter 6 section of the same guide (RuntimeOptimized targets the reference WNS, TimingClosure targets WNS = 0.000 ns) and UG904 'Incremental Directives' (same behaviour in prose). The three table quotes are table rows written with single spaces; the Quick row wraps over two lines in the stored text."
+  },
+  {
+    "name": "ref-ug949-overconstrain-limit-and-incremental",
+    "input": "I add extra set_clock_uncertainty before place_design to leave the router more margin. How much extra is too much, and what happens to this trick in a run that reuses a reference checkpoint with incremental implementation?",
+    "expected_output": "Do not overconstrain beyond 0.5 ns: overconstraining can increase power, because of the extra logic replication the implementation tools introduce, and compile time. In an incremental implementation run, overconstraining can severely impact reuse, because the tools try to meet a target WNS that is artificially altered. Either remove the overconstraining at the placer by changing the applied constraints, or apply config_implementation { {incr.ignore_user_clock_uncertainty 1}} to the incremental run, which ignores all user-applied clock uncertainty constraints and does not affect non-incremental runs.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG949/overconstraining_the_design",
+        "AMD_UG949/avoid_floorplanning_and_overconstraining"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [
+        "AMD_UG906/resolution_44",
+        "AMD_UG906/resolution_45"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG949/overconstraining_the_design",
+          "quote": "Do not overconstrain beyond 0.5 ns. Overconstraining the design can result in increased power due to the additional logic replication introduced by the implementation tools as well as increased compile time."
+        },
+        {
+          "id": "AMD_UG949/avoid_floorplanning_and_overconstraining",
+          "quote": "Overconstraining the design in the incremental implementation run can severely impact reuse, because the tools try to meet a target WNS that is artificially altered."
+        },
+        {
+          "id": "AMD_UG949/avoid_floorplanning_and_overconstraining",
+          "quote": "Remove any overconstraining at the placer by modifying the constraints that are applied."
+        },
+        {
+          "id": "AMD_UG949/avoid_floorplanning_and_overconstraining",
+          "quote": "Note: This command does not affect non-incremental runs but ignores all user-applied clock uncertainty constraints."
+        },
+        {
+          "id": "AMD_UG949/avoid_floorplanning_and_overconstraining",
+          "quote": "config_implementation { {incr.ignore_user_clock_uncertainty 1}}"
+        }
+      ]
+    },
+    "comments": "Chapter 6, two-section golden in the user's own words (the request never says 'overconstrain'): the 0.5 ns limit is in 'Overconstraining the Design', the effect on incremental runs in 'Avoid Floorplanning and Overconstraining'. The two acceptable sections (UG906 TIMING-44 and TIMING-45 'Resolution') repeat the 0.5 ns limit and can stand in for the first expected section only; no other section states the effect on incremental reuse (the two 'Configuring the Incremental Flow' sections only name the setting)."
+  },
+  {
+    "name": "ref-ug949-control-set-guidelines",
+    "input": "What are the control set guidelines: what percentage of control sets is acceptable, and above what percentage is a reduction required?",
+    "expected_output": "Less than 7.5% of the total number of control sets in the device is acceptable, between 7.5% and 15% a reduction is recommended, and greater than 15% a reduction is required. The guideline takes the total number of control sets in a device as CLB registers / 8.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG949/follow_control_set_guidelines"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG949/follow_control_set_guidelines",
+          "quote": "Acceptable Less than 7.5% of the total number of control sets in the device"
+        },
+        {
+          "id": "AMD_UG949/follow_control_set_guidelines",
+          "quote": "Reduction Between 7.5% and 15% of the total number of control sets in the device Recommended"
+        },
+        {
+          "id": "AMD_UG949/follow_control_set_guidelines",
+          "quote": "Reduction Required Greater than 15% of the total number of control sets in the device"
+        },
+        {
+          "id": "AMD_UG949/follow_control_set_guidelines",
+          "quote": "Total number of control sets in a device: CLB registers / 8"
+        }
+      ]
+    },
+    "comments": "Chapter 6. The request uses the title words 'control set guidelines'; the 7.5% and 15% thresholds appear only in this section (text search over all documents), and the parent 'Reducing Control Sets' holds no percentages. The first three quotes are table rows written with single spaces; the middle row is broken in the stored text ('Recommended' sits on the next line), so its quote runs across that line break."
+  },
+  {
+    "name": "ref-ug974-xpm-cdc-gray-counter-rule",
+    "input": "I pass a binary counter value from one clock domain to another with the Xilinx XPM synchronizer that Gray-encodes the bus. How is the counter value allowed to change from one value to the next, how often must the destination clock sample it, and what should I use instead if my value does not behave like that?",
+    "expected_output": "The binary value given to the macro must only increment or decrement by one, so that two successive values differ by only one bit; this gives lossless synchronization of the Gray-coded bus. The destination clock must sample the input data two or more times. If the binary value is not compatible with Gray encoding, use the XPM_CDC_HANDSHAKE macro or another method of synchronizing the data to the destination clock domain.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG974/xpm_cdc_gray"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG974/xpm_cdc_gray",
+          "quote": "For proper operation, the destination clock must sample the input data two or more times."
+        },
+        {
+          "id": "AMD_UG974/xpm_cdc_gray",
+          "quote": "Because this macro uses Gray encoding, the binary value provided to the macro must only increment or decrement by one to ensure that the signal being synchronized has two successive values that only differ by one bit. This ensures lossless synchronization of a Gray-coded bus."
+        },
+        {
+          "id": "AMD_UG974/xpm_cdc_gray",
+          "quote": "If the behavior of the binary value is not compatible to Gray encoding, use the XPM_CDC_HANDSHAKE macro or an alternate method of synchronizing the data to the destination clock domain."
+        }
+      ]
+    },
+    "comments": "Tests that a clock-domain-crossing question in the user's own words (macro not named by its title) reaches the XPM_CDC_GRAY macro section among six XPM_CDC siblings and the CDC sections of UG949 / UG906 / UG903. AMD_UG949/multi_bit_cdc only says 'counter -> use XPM_CDC_GRAY' in a decision tree and AMD_UG974/xpm_cdc_array_single only points to the macro; neither states the increment-by-one rule, so they are not acceptable."
+  },
+  {
+    "name": "ref-ug974-fdre-vs-fdce-reset",
+    "input": "After synthesis for UltraScale some of my registers are FDRE cells and others are FDCE cells. What kind of flip-flop is each of the two, and how does the reset pin of each one act on the Q output?",
+    "expected_output": "FDRE is a single D-type flip-flop with clock enable and synchronous reset: when R is active it overrides all other inputs and resets Q Low upon the next clock transition. FDCE is a single D-type flip-flop with clock enable and asynchronous clear: when CLR is active it overrides all other inputs and resets Q Low.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG974/fdre",
+        "AMD_UG974/fdce"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "AMD_UG974/fdre",
+          "quote": "This design element is a single D-type flip-flop with clock enable and synchronous reset."
+        },
+        {
+          "id": "AMD_UG974/fdre",
+          "quote": "When R is active, it overrides all other inputs and resets the data output (Q) Low upon the next clock transition."
+        },
+        {
+          "id": "AMD_UG974/fdce",
+          "quote": "This design element is a single D-type flip-flop with clock enable and asynchronous clear."
+        },
+        {
+          "id": "AMD_UG974/fdce",
+          "quote": "When CLR is active, it overrides all other inputs and resets the data output (Q) Low."
+        }
+      ]
+    },
+    "comments": "Two-section golden: the comparison needs the FDRE element section and the FDCE element section, each of which describes only its own primitive. AMD_UG901/flip_flops_and_registers_inference names the kind of each primitive in one line but does not say how R / CLR act on Q (a part only), and the siblings FDSE / FDPE describe set / preset, so none of them is acceptable."
+  },
+  {
+    "name": "ref-ug974-srlc32e-depth-and-cascade",
+    "input": "For the SRLC32E primitive: what do the inputs A4 to A0 do, which address value gives the shortest and which the longest shift register, and how do I cascade two SRLC32E to get more than 32 bits?",
+    "expected_output": "SRLC32E is a shift register look-up table (LUT) whose inputs A4, A3, A2, A1 and A0 select the depth of the shift register. With all five inputs at zero (00000) the shift register is one bit deep, and with all at one (11111) it is 32 bits deep. For a shift register deeper than 32 bits, connect the Q31 output of one SRLC32E to the D input of another.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG974/srlc32e"
+      ],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "AMD_UG974/srlc32e",
+          "quote": "This design element is a shift register look-up table (LUT). The inputs A4, A3, A2, A1, and A0 select the depth of the shift register."
+        },
+        {
+          "id": "AMD_UG974/srlc32e",
+          "quote": "If A4, A3, A2, A1, and A0 are all zeros (00000), the shift register is one bit deep. If they are all ones (11111), it is 32-bits deep."
+        },
+        {
+          "id": "AMD_UG974/srlc32e",
+          "quote": "Two or more SLRC32E components can be cascaded to create deeper than 32-bit shift registers. To do so, connect the Q31 output of one SRLC32E component to the D input of another."
+        }
+      ]
+    },
+    "comments": "Easy lookup by the element name, which is the section title. The sibling AMD_UG974/srl16e describes a different primitive (16-bit, four address inputs), and the shift-register sections of UG901 / UG904 / UG912 only name SRLC32E without describing its address inputs or the Q31 cascade, so only this section fits."
+  },
+  {
+    "name": "ref-unanswerable-xsim-waveform-options",
+    "input": "Which xelab option do I need so that the Vivado simulator xsim records every signal of my testbench in its waveform database?",
+    "expected_output": "The knowledge base does not hold this. Its reference documents are the VHDL standard and the Vivado guides for synthesis, constraints, implementation, design analysis, power, properties, methodology and libraries; none of them describes the options of xelab or the simulator's waveform database. They only point to the Vivado logic simulation guide (UG900), which is not among them.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [
+        "sections"
+      ],
+      "answerable": false,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": []
+    },
+    "comments": "Not answerable, but close to home: the team simulates with xsim. In the reference sections xelab never appears and xsim appears once (launch_xsim in AMD_UG912/async_reg); sections such as AMD_UG907/specifying_switching_activity_for_power_analysis only refer to the Logic Simulation guide UG900, and the known error KNOWN_ERRORS/range_check_is_off_by_default gives another xelab option (--rangecheck), not this one. The service should report that what it read is not sufficient."
+  },
+  {
+    "name": "ref-unanswerable-quartus-timing-constraints",
+    "input": "In Intel Quartus, which file holds the timing constraints, and how does the Fitter pick it up?",
+    "expected_output": "The knowledge base does not hold this. It covers the AMD Vivado tools and the VHDL standard only; no reference section mentions Quartus.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [
+        "sections"
+      ],
+      "answerable": false,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": []
+    },
+    "comments": "Not answerable: another vendor's tool; no section, known error or example mentions Quartus. The service will probably read the Vivado look-alikes AMD_UG903/about_xdc_constraints (XDC combines SDC with AMD physical constraints), AMD_UG903/synthesis_and_implementation_constraint_files and AMD_UG904/sdc_and_xdc_constraint_support, which describe Vivado's XDC files only, and should then report not sufficient."
+  },
+  {
+    "name": "ref-unanswerable-cocotb-clock",
+    "input": "In cocotb, how does a Python test drive the clock and the reset of a VHDL entity?",
+    "expected_output": "The knowledge base does not hold this. It covers the VHDL standard and the AMD Vivado guides; no reference section mentions cocotb or Python testbenches.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [
+        "sections"
+      ],
+      "answerable": false,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": []
+    },
+    "comments": "Not answerable: a verification framework outside the knowledge base; no section, known error or example mentions cocotb or Python. The nearest text is the VHPI part of the 2008 standard (IEEE_1076_2008/clause_17_1 and its neighbours such as IEEE_1076_2008/clause_22_6, Scheduling transactions on drivers), a programming interface to VHDL tools that does not describe cocotb; the service should report not sufficient."
+  },
+  {
+    "name": "ref-unanswerable-uvm-agent-roles",
+    "input": "What are the roles of the driver, the sequencer and the monitor in a UVM agent?",
+    "expected_output": "The knowledge base does not hold this. It covers the VHDL standard and the AMD Vivado guides; no reference section mentions UVM.",
+    "additional_metadata": {
+      "kind": "instruction",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [
+        "sections"
+      ],
+      "answerable": false,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": []
+    },
+    "comments": "Not answerable: a verification methodology outside the knowledge base; no section, known error or example mentions UVM or a sequencer. Title-word traps the service may read: IEEE_1076_2008/clause_14_7_2 'Drivers' (drivers of VHDL signals), AMD_UG901/monitoring_the_synthesis_run and AMD_UG901/systemverilog_constructs (SystemVerilog support of synthesis); none answers, so the service should report not sufficient."
+  }
+]

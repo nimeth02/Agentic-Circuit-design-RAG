@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Hardware RAG</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1>Agentic Hardware RAG</h1>
+    </div>
+    <div class="topbar-right">
+      <span class="pill pill-warn" title="Nothing is stored; retrieval uses canned chunks">Dummy data</span>
+      <span id="health" class="pill">Checking backend…</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" role="tab" aria-selected="true" data-tab="ingestion">Ingestion</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="retrieval">Retrieval</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="ask">Ask (RAG agent)</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="runs">Runs</button>
+  </nav>
+
+  <main>
+    <!-- Ingestion -->
+    <section id="tab-ingestion" class="panel is-active" role="tabpanel">
+      <div class="grid-2">
+        <form id="file-form" class="card">
+          <h2>Upload files</h2>
+          <p class="hint">Datasheets, manuals, RTL sources, notes.</p>
+          <label id="dropzone" class="dropzone" for="file-input">
+            <input id="file-input" type="file" multiple hidden>
+            <strong>Drop files here</strong>
+            <span>or click to browse</span>
+          </label>
+          <ul id="file-list" class="file-list"></ul>
+          <button id="file-submit" class="btn btn-primary" type="submit" disabled>Ingest files</button>
+        </form>
+
+        <form id="text-form" class="card">
+          <h2>Paste text</h2>
+          <p class="hint">Ingest a snippet without a file.</p>
+          <label class="field">
+            <span>Title</span>
+            <input id="text-title" type="text" maxlength="200" placeholder="e.g. SPI controller notes" required>
+          </label>
+          <label class="field field-grow">
+            <span>Text</span>
+            <textarea id="text-body" rows="6" placeholder="Paste content here…" required></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit">Ingest text</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Documents <span id="doc-count" class="count"></span></h2>
+          <button id="refresh" class="btn" type="button">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th><th>Source</th><th class="num">Size</th>
+                <th class="num">Chunks</th><th>Status</th><th>Added</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="doc-rows"></tbody>
+          </table>
+        </div>
+        <p id="doc-empty" class="empty" hidden>No documents yet. Upload a file or paste text above.</p>
+      </div>
+    </section>
+
+    <!-- Retrieval -->
+    <section id="tab-retrieval" class="panel" role="tabpanel">
+      <form id="search-form" class="card">
+        <h2>Search</h2>
+        <div class="search-row">
+          <input id="query" type="search" maxlength="1000" placeholder="Ask about your hardware documents…" required>
+          <label class="topk">
+            <span>Top</span>
+            <select id="top-k">
+              <option>3</option><option selected>5</option><option>10</option>
+            </select>
+          </label>
+          <button class="btn btn-primary" type="submit">Search</button>
+        </div>
+        <div id="examples" class="chips">
+          <span class="hint">Try:</span>
+          <button type="button" class="chip">What causes a setup violation?</button>
+          <button type="button" class="chip">AXI VALID READY handshake</button>
+          <button type="button" class="chip">Basys 3 clock pin</button>
+          <button type="button" class="chip">UART transmitter states</button>
+        </div>
+      </form>
+
+      <p id="search-meta" class="meta" hidden></p>
+      <div id="results" class="results"></div>
+    </section>
+
+    <!-- Ask: the RAG agent over the knowledge tree -->
+    <section id="tab-ask" class="panel" role="tabpanel">
+      <form id="ask-form" class="card">
+        <h2>Ask the knowledge base</h2>
+        <p class="hint">Runs the agent graph and shows every step as it happens. Click a step to see exactly what went in and what came out.</p>
+        <div class="search-row">
+          <input id="question" type="search" maxlength="2000" placeholder="e.g. When is a signal assignment with transport delay used?" required>
+          <button class="btn btn-primary" type="submit">Ask</button>
+          <button id="ask-stop" class="btn btn-stop" type="button" hidden>Stop</button>
+        </div>
+        <div id="ask-examples" class="chip-groups">
+          <div class="chip-group">
+            <p class="hint"><strong>Try an instruction</strong>: a question to explain or look up. Searches the reference documents only.</p>
+            <div class="chips">
+              <button type="button" class="chip">How does inertial delay differ from transport delay?</button>
+              <button type="button" class="chip">What is the syntax of a case statement?</button>
+              <button type="button" class="chip">Which predefined attributes exist for signals?</button>
+            </div>
+          </div>
+          <div class="chip-group">
+            <p class="hint"><strong>Try a task</strong>: something to write or design. Also looks at the team's earlier code, beside the reference documents.</p>
+            <div class="chips">
+              <button type="button" class="chip">Write a 64-QAM soft demapper in VHDL with AXI4-Stream input and output.</button>
+              <button type="button" class="chip">Design a symbol timing recovery block for QPSK at 4 samples per symbol.</button>
+            </div>
+          </div>
+          <div class="chip-group">
+            <p class="hint"><strong>Try an error</strong>: a tool message or a failure. Also looks at the known errors and their fixes, beside the reference documents.</p>
+            <div class="chips">
+              <button type="button" class="chip">WARNING: [Synth 8-327] inferring latch for variable 'next_state_reg'. How do I fix it?</button>
+              <button type="button" class="chip">My simulation stops at 0 ns with an iteration limit error. What is wrong?</button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- The trace of the run on screen. There is one: it sits under the Ask form or under the list of runs, whichever tab is open (showTab in app.js) -->
+      <div id="ask-run" class="trace" hidden>
+        <div id="trace-list" class="trace-list card" aria-label="Run and its steps"></div>
+        <div id="trace-detail" class="trace-detail card" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Runs: the history, every run the server has made, from this page or through the API -->
+    <section id="tab-runs" class="panel" role="tabpanel">
+      <div class="card">
+        <h2>Runs</h2>
+        <p class="hint">Every run is kept, the ones asked in the Ask tab and the ones another program sends through the API, such as the Hardware Agent. The newest 50 are listed. Click a run to open its trace below; a run that is still going is shown as it goes.</p>
+        <div class="table-wrap runs-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Started</th><th>Caller</th><th>Question</th><th>Outcome</th><th>Read</th><th class="num">Time</th>
+              </tr>
+            </thead>
+            <tbody id="run-rows"></tbody>
+          </table>
+        </div>
+        <p id="run-empty" class="empty" hidden>No runs yet. Ask a question in the Ask tab, or call the API.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- ?v=2: a new address for the script, so that a browser holding a copy from before 2026-11-25 fetches it again.
+       Since that day the server sends the page files with "Cache-Control: no-cache" (app/backend/main.py), so the number never needs to change again -->
+  <script src="app.js?v=2"></script>
+</body>
+</html>

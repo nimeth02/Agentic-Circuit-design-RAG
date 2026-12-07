@@ -1,0 +1,16 @@
+langchain-openai
+langgraph
+python-dotenv
+fastapi
+uvicorn
+python-multipart
+
+# ingestion — document processing pipeline (all local)
+docling
+pymupdf
+pydantic
+pydantic-settings
+pytest
+
+# evaluation — score the retrieval with DeepEval (evaluation/)
+deepeval

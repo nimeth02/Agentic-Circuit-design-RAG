@@ -1,0 +1,10 @@
+{
+  "document_id": "IEEE_1076_2000",
+  "title": "IEEE Standard VHDL Language Reference Manual",
+  "publisher": "IEEE",
+  "edition": "2000",
+  "document_type": "language_standard",
+  "language": "English",
+  "source_standard": "IEEE Std 1076",
+  "incorporates": ["IEEE Std 1076-1993", "IEEE Std 1076a-2000"]
+}

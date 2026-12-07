@@ -1,0 +1,2192 @@
+[
+  {
+    "name": "err-synth-8-327-latch-sample-message",
+    "input": "WARNING: [Synth 8-327] inferring latch for variable 'q_reg' [v01.vhd:13]. What causes this and how do I fix it?",
+    "expected_output": "In a combinational process the signal is not assigned on every path, so it has to remember its value, which is a latch. Give the signal a default at the top of the process, or add the else, or make the process clocked if a register was meant.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/synth_8_327_inferring_latch"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/synth_8_327_inferring_latch",
+          "quote": "In a combinational process the signal is not assigned on every path, so it has to remember its value."
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_327_inferring_latch",
+          "quote": "no else: q keeps its value, which is a latch"
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_327_inferring_latch",
+          "quote": "Give the signal a default at the top of the process, or add the `else`, or make the process clocked if a register was meant."
+        }
+      ]
+    },
+    "comments": "The message exactly as the known-error entry shows it. Found by the code rule."
+  },
+  {
+    "name": "err-simulation-ends-without-verdict-symptom",
+    "input": "My testbench simulation ends without printing PASSED or FAILED, and xsim exits with code 0. What is wrong?",
+    "expected_output": "The batch script runs for a fixed time, and the testbench needs longer. Judge a run by the SIMULATION PASSED line: a log without it is a failure, whatever the exit code. Size the run from the vectors, or use run -all.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/simulation_ends_without_verdict"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/simulation_ends_without_verdict",
+          "quote": "The batch script runs for a fixed time, and the testbench needs longer."
+        },
+        {
+          "id": "KNOWN_ERRORS/simulation_ends_without_verdict",
+          "quote": "Judge a run by the `SIMULATION PASSED` line. A log without it is a failure, whatever the exit code."
+        },
+        {
+          "id": "KNOWN_ERRORS/simulation_ends_without_verdict",
+          "quote": "Size the run from the vectors: (rows + drain cycles) × clock period, plus a margin. Or use `run -all`"
+        }
+      ]
+    },
+    "comments": "No message code: the query analyzer's model must call it an error, and the errors lane's model must choose the entry from its title."
+  },
+  {
+    "name": "err-vrfc-10-3202-agent-rtl-out-port",
+    "input": "Fix this compiler error in the VHDL-93 RTL of entity 'cic_decimator': ERROR: [VRFC 10-3202] cannot read from 'out' object 'm_axis_tvalid' ; use 'buffer' or 'inout' [cic_decimator.vhd:74]",
+    "expected_output": "VHDL-93 does not allow a port of mode out to be read, and xvhdl compiles as VHDL-93 unless it is given -2008. The fix is to keep an internal signal, read that, and drive the port from it; the message's advice to use buffer or inout should not be followed. The VHDL standard (2000 edition) states for mode out that the value may be updated and that, apart from reading certain attributes, no other reading is allowed.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [
+        "IEEE_1076_2000/clause_4_3_2"
+      ],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_3202_read_out_port"
+      ],
+      "acceptable_sections": [
+        "AMD_UG901/reading_output_ports"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_3202_read_out_port",
+          "quote": "VHDL-93 does not allow a port of mode `out` to be read. `xvhdl` compiles as VHDL-93 unless it is given `-2008`."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_3202_read_out_port",
+          "quote": "Keep an internal signal, read that, and drive the port from it. Do not follow the message's advice to use `buffer` or `inout`."
+        },
+        {
+          "id": "IEEE_1076_2000/clause_4_3_2",
+          "quote": "out. The value of the interface object may be updated. Reading the attributes of the interface element, other than the predefined attributes 'STABLE, 'QUIET, 'DELAYED, 'TRANSACTION, 'EVENT, 'ACTIVE, 'LAST_EVENT, 'LAST_ACTIVE, and 'LAST_VALUE, is allowed. No other reading is allowed."
+        }
+      ]
+    },
+    "comments": "Hardware Agent RTL fix line with the code [VRFC 10-3202]; the code rule picks the one entry whose title carries it. The rule behind it is in the 2000 edition (the list of modes in 'Interface declarations'); the 2008 edition is deliberately not acceptable because there the rule differs (the entry says the file compiles with -2008). The synthesis guide's section 'Reading Output Ports' states the same rule of the older editions and the fix with an internal signal, so it is acceptable."
+  },
+  {
+    "name": "err-vrfc-10-2989-signed-not-declared",
+    "input": "xvhdl gives me this:\nERROR: [VRFC 10-2989] 'signed' is not declared [cordic_rot.vhd:17]\nERROR: [VRFC 10-2989] 'phase_acc' is not declared [cordic_rot.vhd:41]\nBut phase_acc is declared right there on line 17 of the architecture. What is going on?",
+    "expected_output": "When a numeric type such as signed or unsigned is reported as not declared, the file has no use ieee.numeric_std.all; the signal declared with that type then fails as well, which is why the second 'is not declared' follows. The fix is to start every file that does arithmetic with the three library/use lines that include use ieee.numeric_std.all; and to declare every signal in the architecture's declarative part. Fix the first error and compile again before reading the others.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_2989_not_declared"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_2989_not_declared",
+          "quote": "the file has no `use ieee.numeric_std.all;`. The signal declared with that type then fails as well, which is why `'cnt' is not declared` follows."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_2989_not_declared",
+          "quote": "Start every file that does arithmetic with these three lines, and declare every signal in the architecture's declarative part."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_2989_not_declared",
+          "quote": "Fix the first error and compile again before reading the others."
+        }
+      ]
+    },
+    "comments": "Pasted xvhdl log with [VRFC 10-2989]; only one entry title carries that code. Tests the 'missing use clause' branch of the entry, including the follow-on error on the signal declared with the unknown type."
+  },
+  {
+    "name": "err-vrfc-10-724-no-plus-operator",
+    "input": "ERROR: [VRFC 10-724] found '0' definitions of operator \"+\", cannot determine exact overloaded matching definition for \"+\" [iq_mixer.vhd:57]\n\nLine 57 is: sum_out <= resize(i_s2, 17) + resize(q_s2, 17);\ni_s2 and q_s2 are signed, sum_out is a std_logic_vector port. Why can the compiler not find the + operator?",
+    "expected_output": "VHDL does not convert between types by itself: the sum is signed while the target is std_logic_vector, so the parser looks for a + that returns std_logic_vector, finds none, and says found '0' definitions. The fix is to convert explicitly, as in y <= std_logic_vector(resize(a, 9) + resize(b, 9));.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_724_type_mismatch"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_724_type_mismatch",
+          "quote": "VHDL does not convert between types by itself."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_724_type_mismatch",
+          "quote": "-- the sum is signed, y is std_logic_vector"
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_724_type_mismatch",
+          "quote": "For the first line the parser looks for a `+` that returns `std_logic_vector`, finds none, and says `found '0' definitions`."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_724_type_mismatch",
+          "quote": "y <= std_logic_vector(resize(a, 9) + resize(b, 9));"
+        }
+      ]
+    },
+    "comments": "Pasted message with [VRFC 10-724], which stands in one title only. The user's line is the same mistake as the entry's first example (signed sum assigned to std_logic_vector), so cause and fix come straight from the entry."
+  },
+  {
+    "name": "err-vrfc-10-1449-agent-rtl-2008-construct",
+    "input": "Fix this compiler error in the VHDL-93 RTL of entity 'agc_loop': ERROR: [VRFC 10-1449] this construct is only supported in VHDL 1076-2008 [agc_loop.vhd:48]",
+    "expected_output": "The file uses VHDL-2008 and was compiled as VHDL-93, the default. One fix is to compile with the 2008 flag, after which the same file compiles without error; the other is to write it in VHDL-93: list the signals in the sensitivity list and use if/else.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_1449_vhdl_2008_construct"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1449_vhdl_2008_construct",
+          "quote": "The file uses VHDL-2008 and was compiled as VHDL-93, the default."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1449_vhdl_2008_construct",
+          "quote": "Compile with the 2008 flag. The same file then compiles without error."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1449_vhdl_2008_construct",
+          "quote": "Or write it in VHDL-93: list the signals in the sensitivity list and use `if … else`."
+        }
+      ]
+    },
+    "comments": "Hardware Agent RTL fix line with [VRFC 10-1449]; one entry title carries the code. For the VHDL-93 RTL agent the relevant half of the fix is the rewrite in VHDL-93, which the entry states. The third quote contains the single character '…' exactly as the entry prints it (it is not an omission)."
+  },
+  {
+    "name": "err-vrfc-10-1281-agent-tb-wait-and-sensitivity",
+    "input": "Fix this compiler error in the VHDL-2008 testbench of entity 'fir_filter': ERROR: [VRFC 10-1281] process cannot have both a wait statement and a sensitivity list [fir_filter_tb.vhd:63]",
+    "expected_output": "It is a language rule: a process with a sensitivity list already waits on those signals, so it may not contain a wait statement. Pick one form per process; a testbench process has no sensitivity list and uses wait statements. The VHDL-2008 standard states that if a process sensitivity list appears following the reserved word process, the process statement shall not contain an explicit wait statement.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_11_3"
+      ],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_1281_wait_with_sensitivity_list"
+      ],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_9_2",
+        "IEEE_1076_2008/clause_10_2",
+        "IEEE_1076_2000/clause_8_1"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1281_wait_with_sensitivity_list",
+          "quote": "A language rule: a process with a sensitivity list already waits on those signals, so it may not contain a `wait` statement."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1281_wait_with_sensitivity_list",
+          "quote": "Pick one form per process."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1281_wait_with_sensitivity_list",
+          "quote": "-- testbench: no sensitivity list, wait statements"
+        },
+        {
+          "id": "IEEE_1076_2008/clause_11_3",
+          "quote": "If a process sensitivity list appears following the reserved word process in a process statement, then the process statement shall not contain an explicit wait statement."
+        }
+      ]
+    },
+    "comments": "Testbench agent fix line with [VRFC 10-1281]; one entry title carries the code. The rule behind it is in 'Process statement'; the testbench is VHDL-2008, so the 2008 edition is expected and the same rule in the 2000 edition ('Such a process statement must not contain an explicit wait statement.') is acceptable. The 'Wait statement' clause of both editions states the same rule from the other side ('it is an error if a wait statement appears in an explicit process statement that includes a sensitivity list'), so both are acceptable too."
+  },
+  {
+    "name": "err-vrfc-10-3800-variable-assignment-symbol",
+    "input": "ERROR: [VRFC 10-3800] use := to assign to variable 'acc_next' [loop_filter.vhd:66]\n\nWhat does the compiler want here, and is there a real difference between the two assignment symbols?",
+    "expected_output": "The assignment symbol does not match the kind of object: <= is for signals and := is for variables. They also behave differently: a signal takes its new value after the process suspends, a variable at once.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_3801_assignment_symbol"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_3801_assignment_symbol",
+          "quote": "The assignment symbol does not match the kind of object."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_3801_assignment_symbol",
+          "quote": "`<=` for signals, `:=` for variables. They also behave differently: a signal takes its new value after the process suspends, a variable at once."
+        }
+      ]
+    },
+    "comments": "The request carries the SECOND code of the entry title ([VRFC 10-3800], not 10-3801), so it tests that the code rule matches any code in a title. No other entry carries either code."
+  },
+  {
+    "name": "err-vrfc-10-4982-syntax-error-line-looks-fine",
+    "input": "xvhdl stops with\nERROR: [VRFC 10-4982] syntax error near 'elsif' [gardner_ted.vhd:92]\nbut line 92 itself looks correct to me. Where is the mistake?",
+    "expected_output": "The parser reports the place where it gave up, which is the next word, so the mistake lies before the reported line. Look at the end of the statement before the reported line; the usual causes are a missing ;, a missing then or is, end if where end process belongs, and else if written for elsif (which then needs one more end if).",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_4982_syntax_error"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_4982_syntax_error",
+          "quote": "The parser reports the place where it gave up, which is the next word."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_4982_syntax_error",
+          "quote": "Look at the end of the statement before the reported line. The usual causes: a missing `;`, a missing `then` or `is`, `end if` where `end process` belongs, and `else if` written for `elsif` (which then needs one more `end if`)."
+        }
+      ]
+    },
+    "comments": "Pasted [VRFC 10-4982] message with a different word and file than the entry shows; one title carries the code. The answer is the entry's point that the error is reported one line after the mistake, plus its list of usual causes."
+  },
+  {
+    "name": "err-vrfc-10-1471-ns-expected-time-tb",
+    "input": "My testbench does not compile:\nERROR: [VRFC 10-1471] type error near ns ; current type signed; expected type time [awgn_scale_tb.vhd:57]\nERROR: [VRFC 10-1227] physical unit does not denote a physical type [awgn_scale_tb.vhd:57]\nLine 57 is only: wait for 20 ns;\nWhat is wrong with it?",
+    "expected_output": "A signal, variable or port is named ns; inside its scope the name hides the time unit, so the ns in a wait for statement is read as that object. The fix is never to name an object after a time unit: fs, ps, ns, us, ms, sec, min, hr.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_1471_ns_hides_time_unit"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1471_ns_hides_time_unit",
+          "quote": "A signal, variable or port is named `ns`. Inside its scope the name hides the time unit, so the `ns` in `wait for 5 ns;` is read as that signal."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1471_ns_hides_time_unit",
+          "quote": "Never name an object after a time unit: `fs`, `ps`, `ns`, `us`, `ms`, `sec`, `min`, `hr`."
+        }
+      ]
+    },
+    "comments": "The message 'type error near ns ; ... expected type time' on a wait line is the ns entry. The code [VRFC 10-1471] also stands in the title of vrfc_10_724_type_mismatch, so the service code rule will return both entries; that one is not acceptable because its cause (mixed signed / std_logic_vector / integer) and fix (convert explicitly) do not fit this report."
+  },
+  {
+    "name": "err-vrfc-10-719-formal-port-tlast-tb",
+    "input": "ERROR: [VRFC 10-719] formal port/generic <m_axis_tlast> is not declared in <cfo_corrector> [cfo_corrector_tb.vhd:44]\n\nWhy does xvhdl reject the instantiation of the design in my testbench?",
+    "expected_output": "The port map names a port the entity does not have, which is typical when the testbench is written from the specification and not from the entity, for example m_axis_tlast on a design whose specification says no tlast. The fix is to compile the design before the testbench and to copy the port list from the entity declaration.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_719_port_map_mismatch"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_719_port_map_mismatch",
+          "quote": "the port map names a port the entity does not have. Typical when the testbench is written from the specification and not from the entity, for example `m_axis_tlast` on a design whose specification says no `tlast`."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_719_port_map_mismatch",
+          "quote": "Compile the design before the testbench, and copy the port list from the entity declaration."
+        }
+      ]
+    },
+    "comments": "Pasted [VRFC 10-719] message from a testbench file; one title carries the code. vrfc_10_3311_port_width_mismatch (width of a port differs) and xsim_43_3225 (fallout of a failed compile) are about other situations and are not acceptable."
+  },
+  {
+    "name": "err-hard-process-all-rejected-no-log",
+    "input": "The Vivado compile step rejects two lines of my module: the process header `process(all)` and, inside that process, the line `y_sel <= a_reg when sel = '1' else b_reg;`. A colleague compiled the very same file in his own simulator setup with no complaint. What is xvhdl unhappy about, and what do I have to change?",
+    "expected_output": "The file uses VHDL-2008 and was compiled as VHDL-93, the default; process(all) and a conditional assignment inside a process are both VHDL-2008. The fix is to compile with the 2008 flag (xvhdl -2008 file.vhd), after which the same file compiles without error, or to write it in VHDL-93: list the signals in the sensitivity list and use if/else.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_1449_vhdl_2008_construct"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1449_vhdl_2008_construct",
+          "quote": "The file uses VHDL-2008 and was compiled as VHDL-93, the default."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1449_vhdl_2008_construct",
+          "quote": "-- line 12: conditional assignment inside a process, VHDL-2008"
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1449_vhdl_2008_construct",
+          "quote": "-- line 10: VHDL-2008"
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1449_vhdl_2008_construct",
+          "quote": "Compile with the 2008 flag. The same file then compiles without error."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1449_vhdl_2008_construct",
+          "quote": "xvhdl -2008 file.vhd"
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1449_vhdl_2008_construct",
+          "quote": "Or write it in VHDL-93: list the signals in the sensitivity list and use `if … else`."
+        }
+      ]
+    },
+    "comments": "Symptom only: no code, no pasted log, no title words. The model must link the two rejected constructs (process(all), when/else inside a process) to the entry titled 'this construct is only supported in VHDL 1076-2008'. synth_8_614_sensitivity_list is a likely wrong pick (a signal missing from the list, a synthesis warning) and is not acceptable."
+  },
+  {
+    "name": "err-hard-wait-for-lines-break-after-new-signals",
+    "input": "After I added a few signals for the noise model to my testbench (ns, es and n0, all unsigned, named as in the spec), the file stopped compiling. The compiler now objects to my plain delay statements such as `wait for 5 ns;` and says it found an unsigned where it wanted a time value. I did not touch those lines. What is the cause?",
+    "expected_output": "A signal, variable or port is named ns; inside its scope the name hides the time unit, so the ns in wait for 5 ns; is read as that signal. The fix is never to name an object after a time unit: fs, ps, ns, us, ms, sec, min, hr.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_1471_ns_hides_time_unit"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1471_ns_hides_time_unit",
+          "quote": "A signal, variable or port is named `ns`. Inside its scope the name hides the time unit, so the `ns` in `wait for 5 ns;` is read as that signal."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_1471_ns_hides_time_unit",
+          "quote": "Never name an object after a time unit: `fs`, `ps`, `ns`, `us`, `ms`, `sec`, `min`, `hr`."
+        }
+      ]
+    },
+    "comments": "Symptom only, in the user's words, with no code: the user has not connected the new signal named ns with the failing wait lines. The model has to pick the entry from the titles; the generic type-mismatch entry (vrfc_10_724_type_mismatch) is the tempting wrong pick and is not acceptable, since converting types does not fix it."
+  },
+  {
+    "name": "err-hard-vrfc-10-1471-signed-to-integer",
+    "input": "ERROR: [VRFC 10-1471] type error near gain_q ; current type signed; expected type integer [agc_loop.vhd:88]\n\nLine 88 is: shift_amt <= gain_q;\nshift_amt is an integer range 0 to 15 and gain_q is signed(4 downto 0). How do I fix this?",
+    "expected_output": "VHDL does not convert between types by itself, and a signed is not an integer. The fix is to convert explicitly, for a signed to an integer with to_integer, as in n <= to_integer(a);.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_724_type_mismatch"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_724_type_mismatch",
+          "quote": "VHDL does not convert between types by itself."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_724_type_mismatch",
+          "quote": "-- a signed is not an integer"
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_724_type_mismatch",
+          "quote": "Convert explicitly."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_724_type_mismatch",
+          "quote": "n <= to_integer(a);"
+        }
+      ]
+    },
+    "comments": "The code [VRFC 10-1471] stands in two titles, so the service code rule will return both vrfc_10_724_type_mismatch and vrfc_10_1471_ns_hides_time_unit. Only the first is right: the message says 'current type signed; expected type integer' (not 'near ns ; expected type time'), which is the entry's own second example. Scoring should count the ns entry as an extra, not as a hit."
+  },
+  {
+    "name": "err-hard-vrfc-10-3763-expected-void-not-covered",
+    "input": "Fix this compiler error in the VHDL-93 RTL of entity 'equalizer': ERROR: [VRFC 10-3763] type error near 'p_s5' ; expected type ' void' [equalizer.vhd:119]",
+    "expected_output": "The known-errors collection has no entry for this message: no entry title or text carries the code [VRFC 10-3763] or the wording \"type error near '<label>' ; expected type ' void'\", so the knowledge base does not give its cause or its fix.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [
+        "errors"
+      ],
+      "answerable": false,
+      "style": "agent_line",
+      "difficulty": "hard",
+      "evidence": []
+    },
+    "comments": "Real message from the service history (source line 'end process p_s5;', real cause an 'if' never closed with 'end if;'). No title carries 10-3763 and a text search of all 40 entries finds neither '3763' nor 'void'. The two near misses are not acceptable: vrfc_10_724_type_mismatch (the words 'type error', but under code 10-1471 and about mixed types) and vrfc_10_4982_syntax_error (a different code and message; its cause list has 'end if where end process belongs', the reverse case, and never names an unclosed if under this message). Tests that the service returns no known error rather than a look-alike."
+  },
+  {
+    "name": "err-synth-8-690-product-width-by-code",
+    "input": "Vivado synthesis fails on my scaler:\nERROR: [Synth 8-690] width mismatch in assignment; target has 27 bits, source has 28 bits [iq_scaler.vhd:63]\nERROR: [Synth 8-285] failed synthesizing module 'iq_scaler' [iq_scaler.vhd:21]\nLine 63 multiplies an 18-bit signed sample by a 10-bit signed gain and assigns the result to a 27-bit signed signal. Why is the source 28 bits, and what do I change?",
+    "expected_output": "In numeric_std the width of a product is the sum of the operand widths (+ and - give the width of the wider operand, with no carry bit). The fix is to size the target as the sum of the operand widths.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/array_sizes_do_not_match_product_width"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/array_sizes_do_not_match_product_width",
+          "quote": "In `numeric_std` the width of a product is the sum of the operand widths. `+` and `-` give the width of the wider operand, with no carry bit."
+        },
+        {
+          "id": "KNOWN_ERRORS/array_sizes_do_not_match_product_width",
+          "quote": "Size the target as the sum of the operand widths."
+        }
+      ]
+    },
+    "comments": "Pasted synthesis message with the code that the title of entry 2.1 carries; the request also carries [Synth 8-285], which is in no title. signed_times_unsigned (4.3) was opened and is not acceptable: its cause (sign flip) and fix (add a zero sign bit) do not fit a width mismatch."
+  },
+  {
+    "name": "err-xsim-43-3225-snapshot-missing-by-code",
+    "input": "I get this when I launch the simulation of my new testbench fir_decim_tb:\nERROR: [XSIM 43-3225] Cannot find design unit work.fir_decim_tb in library work located at xsim.dir/work.\nERROR: Please check the snapshot name which is created during 'xelab',the current snapshot name \"xsim.dir/fir_decim_sim/xsimk.exe\" does not exist\nThe file tb/fir_decim_tb.vhd is in the xvhdl command of my run script. Why can it not be found?",
+    "expected_output": "Most often the testbench did not compile, so it is not in the library, and the script ran xelab and xsim anyway; the other cause is a top name given to xelab that is not the testbench's entity name. Read the xvhdl output first, because the real error is its first ERROR line, and stop the script at the first step that fails: xvhdl and xelab return exit code 1 on error.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/xsim_43_3225_cannot_find_design_unit"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/xsim_43_3225_cannot_find_design_unit",
+          "quote": "Most often the testbench did not compile, so it is not in the library, and the script ran `xelab` and `xsim` anyway."
+        },
+        {
+          "id": "KNOWN_ERRORS/xsim_43_3225_cannot_find_design_unit",
+          "quote": "The other cause is a top name given to `xelab` that is not the testbench's entity name."
+        },
+        {
+          "id": "KNOWN_ERRORS/xsim_43_3225_cannot_find_design_unit",
+          "quote": "Read the `xvhdl` output first; the real error is its first `ERROR` line. Stop the script at the first step that fails: `xvhdl` and `xelab` return exit code 1 on error."
+        }
+      ]
+    },
+    "comments": "Pasted xelab/xsim message with the code of entry 2.2; the entry says it is fallout of an earlier compile error. Target is set to testbench because the missing unit is the testbench that did not compile; the fix is partly in the run script, so 'other' would also be defensible."
+  },
+  {
+    "name": "err-vrfc-10-3311-tb-port-width-agent-line",
+    "input": "Fix this compiler error in the VHDL-2008 testbench of entity 'timing_recovery': ERROR: [VRFC 10-3311] expression has 16 elements ; formal 'm_axis_tuser' expects 8 [timing_recovery_tb.vhd:57]",
+    "expected_output": "A testbench signal is narrower or wider than the port it is connected to; xvhdl accepts it, xelab does not. The fix is to take the widths from the entity. The VHDL standard makes it an error if the actual does not contain a matching element for each element of a formal port of a composite subtype.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_14_3_5"
+      ],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_3311_port_width_mismatch"
+      ],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_12_2_4"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_3311_port_width_mismatch",
+          "quote": "A testbench signal is narrower or wider than the port it is connected to. `xvhdl` accepts it; `xelab` does not."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_3311_port_width_mismatch",
+          "quote": "Take the widths from the entity."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_14_3_5",
+          "quote": "If an actual signal or expression is associated with a formal port, and if the formal is of a composite subtype, then it is an error if the actual does not contain a matching element for each element of the formal."
+        }
+      ]
+    },
+    "comments": "Hardware Agent testbench wording with the code of entry 2.3; the entry's width table also lists timing_recovery m_axis_tuser as 8, which matches the message. The rule is in 14.3.5 'Port map aspect' (elaboration) of the 2008 standard; the same rule for a constrained array formal is in 12.2.4 of the 2000 edition. Note that IEEE_1076_2008/clause_6_5_7_3 'Port map aspects' has almost the same title but does not state this rule. vrfc_10_719_port_map_mismatch was opened: it is about a port name that does not exist, not a width."
+  },
+  {
+    "name": "err-iteration-limit-zero-delay-message",
+    "input": "xsim aborts right at the start of my testbench run:\nFATAL_ERROR: Iteration limit 10000 is reached. Possible zero delay oscillation detected where simulation time can not advance. Please check your source code. Note that the iteration limit can be changed using switch -maxdeltaid.\nTime: 0 ps  Iteration: 10000\nShould I raise -maxdeltaid, or is something wrong in the testbench?",
+    "expected_output": "A signal depends on itself with no delay and no clock in between; the same happens with a combinational loop in RTL. A testbench clock needs a delay, and a way to stop; in RTL, break the loop with a register. Raising -maxdeltaid does not fix anything.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/iteration_limit_zero_delay_loop"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/iteration_limit_zero_delay_loop",
+          "quote": "A signal depends on itself with no delay and no clock in between."
+        },
+        {
+          "id": "KNOWN_ERRORS/iteration_limit_zero_delay_loop",
+          "quote": "The same happens with a combinational loop in RTL, for example a ready that depends on a valid that depends on that ready."
+        },
+        {
+          "id": "KNOWN_ERRORS/iteration_limit_zero_delay_loop",
+          "quote": "A testbench clock needs a delay, and a way to stop."
+        },
+        {
+          "id": "KNOWN_ERRORS/iteration_limit_zero_delay_loop",
+          "quote": "In RTL, break the loop with a register. Raising `-maxdeltaid` does not fix anything."
+        }
+      ]
+    },
+    "comments": "The title of entry 2.4 has no bracketed code, so the errors lane must pick it from the pasted FATAL_ERROR text (the words of the title). No other entry covers a zero-delay loop. The request asks about the testbench, so the target is testbench; the entry also covers the RTL case."
+  },
+  {
+    "name": "err-feedback-accumulator-undefined-symptom",
+    "input": "In xsim the phase accumulator of my NCO shows as undefined (red) on every bit for the whole run, and the testbench reports a mismatch from the very first output beat on. The log has no numeric_std messages at all. The declaration is\n  signal phase_acc : unsigned(23 downto 0);\nand a single clocked process does phase_acc <= phase_acc + phase_inc; on every clock. Why does it never get a real value?",
+    "expected_output": "A register that feeds back on itself (accumulator, counter, NCO phase, loop filter) starts as 'U'; 'U' + 1 is 'X', and 'X' plus anything stays 'X', so it never recovers. xsim 2020.1 did not print the numeric_std \"metavalue detected\" warnings. The fix is to reset every register that feeds back on itself, and every valid or control bit.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/unreset_register_stays_x"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/unreset_register_stays_x",
+          "quote": "A register that feeds back on itself (accumulator, counter, NCO phase, loop filter) starts as `'U'`. `'U' + 1` is `'X'`, and `'X'` plus anything stays `'X'`, so it never recovers."
+        },
+        {
+          "id": "KNOWN_ERRORS/unreset_register_stays_x",
+          "quote": "xsim 2020.1 did not print the `numeric_std` \"metavalue detected\" warnings in this run."
+        },
+        {
+          "id": "KNOWN_ERRORS/unreset_register_stays_x",
+          "quote": "Reset every register that feeds back on itself, and every valid or control bit."
+        }
+      ]
+    },
+    "comments": "Symptom in the user's own words, no tool message and no code; the model must pick entry 2.5 from the titles. Confusable entries were opened and do not fit: 2.6 (two drivers; the request says a single process assigns the signal) and 3.4 (every beat mismatches because the golden model has no latency; here the values are undefined)."
+  },
+  {
+    "name": "err-xsim-43-3249-multiply-driven-agent-line",
+    "input": "Fix this compiler error in the VHDL-93 RTL of entity 'frame_sync': ERROR: [XSIM 43-3249] File frame_sync.vhd, line 118. Unresolved signal \"sym_cnt\" is multiply driven.",
+    "expected_output": "The signal is assigned in two processes. The VHDL standard makes it an error if, after the elaboration of a description, a signal has multiple sources and it is not a resolved signal. The fix is to assign each signal in exactly one process.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [
+        "IEEE_1076_2000/clause_4_3_1_2"
+      ],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/xsim_43_3249_signal_driven_twice"
+      ],
+      "acceptable_sections": [
+        "IEEE_1076_2008/clause_6_4_2_3"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [
+        "KNOWN_ERRORS/synth_8_6859_multi_driven_net"
+      ],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/xsim_43_3249_signal_driven_twice",
+          "quote": "The signal is assigned in two processes. It usually happens when a reset is put in one process and the logic in another, or when a line is copied into a second process during a rewrite."
+        },
+        {
+          "id": "KNOWN_ERRORS/xsim_43_3249_signal_driven_twice",
+          "quote": "Assign each signal in exactly one process."
+        },
+        {
+          "id": "IEEE_1076_2000/clause_4_3_1_2",
+          "quote": "It is an error if, after the elaboration of a description, a signal has multiple sources and it is not a resolved signal."
+        }
+      ]
+    },
+    "comments": "Hardware Agent RTL wording with the xelab message of entry 2.6 in the form xelab prints it (this code has no trailing [file:line]). Entry 5.2 states the same cause and the same fix for the synthesis message, so it is acceptable. The rule is in 'Signal declarations': 4.3.1.2 of the 2000 edition (VHDL-93 RTL), and with the same sentence in 6.4.2.3 of the 2008 edition."
+  },
+  {
+    "name": "err-integer-counter-exceeds-range-symptom",
+    "input": "My slot counter is declared as signal slot_cnt : integer range 0 to 11; and a bug in the wrap logic lets it keep incrementing. In the xsim waveform it simply goes on to 12, 13, 14 and further with no message at all, while the synthesized design behaves differently. Why does the simulator not stop on this, and how do I make it catch it?",
+    "expected_output": "xsim does not check ranges at run time unless xelab is given --rangecheck. Synthesis sizes the hardware from the declared range (range 0 to 9 becomes 4 bits, which wrap after 15) while the simulation keeps counting, so the two disagree. The fix is to elaborate with xelab --rangecheck, and guard array writes in the code.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/range_check_is_off_by_default"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/range_check_is_off_by_default",
+          "quote": "xsim does not check ranges at run time unless `xelab` is given `--rangecheck`, and in this test even that did not catch the array index."
+        },
+        {
+          "id": "KNOWN_ERRORS/range_check_is_off_by_default",
+          "quote": "Synthesis sizes the hardware from the declared range: `range 0 to 9` becomes 4 bits, which wrap after 15. The simulation above keeps counting, so the two disagree."
+        },
+        {
+          "id": "KNOWN_ERRORS/range_check_is_off_by_default",
+          "quote": "Elaborate with `xelab --rangecheck`, and guard array writes in the code."
+        }
+      ]
+    },
+    "comments": "Silent failure described in the user's own words, no tool message; entry 2.7 is the only one about run-time range checks being off in xsim. The counter is in the design, so the target is rtl."
+  },
+  {
+    "name": "err-product-width-runtime-symptom-no-code",
+    "input": "My filter tap stage compiles and elaborates without a single message, but as soon as the first sample arrives the simulation stops and says the left side of an assignment has 30 elements and the right side 31. The line is\n  tap_p <= coef_r * signed('0' & gain_r);\nwith coef_r : signed(17 downto 0), gain_r : unsigned(11 downto 0) and tap_p : signed(29 downto 0). Where does the 31st bit come from, and why was this not caught before the run?",
+    "expected_output": "In numeric_std the width of a product is the sum of the operand widths, and the unsigned operand needs a zero sign bit to become signed, which counts in that operand's width (in the recorded line it makes the operand 9 bits and the product 25). Because the files compile, simulation finds this only when the line runs. The fix is to size the target as the sum of the operand widths.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/array_sizes_do_not_match_product_width"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/array_sizes_do_not_match_product_width",
+          "quote": "In `numeric_std` the width of a product is the sum of the operand widths."
+        },
+        {
+          "id": "KNOWN_ERRORS/array_sizes_do_not_match_product_width",
+          "quote": "The unsigned operand needs a zero sign bit to become signed (4.3), which makes it 9 bits and the product 25."
+        },
+        {
+          "id": "KNOWN_ERRORS/array_sizes_do_not_match_product_width",
+          "quote": "Because the files compile, simulation finds this only when the line runs."
+        },
+        {
+          "id": "KNOWN_ERRORS/array_sizes_do_not_match_product_width",
+          "quote": "Size the target as the sum of the operand widths."
+        }
+      ]
+    },
+    "comments": "The run-time form of entry 2.1 told without the log, no code and no 'ERROR:'. The model must tell it apart from 2.3 (width of a testbench signal against a port) and 4.3 (signed times unsigned gives a wrong sign); 4.3 was opened and its cause and fix do not fit, because the zero sign bit is already there."
+  },
+  {
+    "name": "err-two-failures-port-width-and-iteration-limit",
+    "input": "Two testbenches in tonight's regression failed and I need the cause of each.\nRun 1 (xelab):\nERROR: [VRFC 10-3311] expression has 12 elements ; formal 'coef_in' expects 18 [cic_comp_tb.vhd:66]\nERROR: [XSIM 43-3321] Static elaboration of top level VHDL design unit cic_comp_tb in library work failed.\nRun 2 (xsim, another testbench):\nFATAL_ERROR: Iteration limit 10000 is reached. Possible zero delay oscillation detected where simulation time can not advance. Please check your source code. Note that the iteration limit can be changed using switch -maxdeltaid.\nTime: 0 ps  Iteration: 10000",
+    "expected_output": "Run 1: a testbench signal is narrower or wider than the port it is connected to, which xvhdl accepts and xelab does not; take the widths from the entity. Run 2: a signal depends on itself with no delay and no clock in between; a testbench clock needs a delay, and a way to stop, and raising -maxdeltaid does not fix anything.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_3311_port_width_mismatch",
+        "KNOWN_ERRORS/iteration_limit_zero_delay_loop"
+      ],
+      "acceptable_sections": [
+        "IEEE_1076_2008/clause_14_3_5",
+        "IEEE_1076_2000/clause_12_2_4"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_3311_port_width_mismatch",
+          "quote": "A testbench signal is narrower or wider than the port it is connected to. `xvhdl` accepts it; `xelab` does not."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_3311_port_width_mismatch",
+          "quote": "Take the widths from the entity."
+        },
+        {
+          "id": "KNOWN_ERRORS/iteration_limit_zero_delay_loop",
+          "quote": "A signal depends on itself with no delay and no clock in between."
+        },
+        {
+          "id": "KNOWN_ERRORS/iteration_limit_zero_delay_loop",
+          "quote": "A testbench clock needs a delay, and a way to stop."
+        },
+        {
+          "id": "KNOWN_ERRORS/iteration_limit_zero_delay_loop",
+          "quote": "Raising `-maxdeltaid` does not fix anything."
+        }
+      ]
+    },
+    "comments": "Two messages of two entries in one request. One carries a code that is in a title (2.3, found by rule); the other has no bracketed code (2.4). With the present code rule the model is not asked once a code matches, so 2.4 will be missed: that is a finding about the service, and both entries stay expected. The port map aspect sections of the standard state the rule behind run 1 and are acceptable reads."
+  },
+  {
+    "name": "err-textio-read-integer-out-of-range-32bit-column",
+    "input": "xsim prints this for many rows of my stimulus file, and afterwards the checker fails:\n\nError: TEXTIO function READ: integer value is out of range\n\nThe column is a 32-bit AXI-Stream tdata word that MATLAB wrote as an unsigned decimal number, for example 3735928559. The testbench reads it with read(l, v) into an integer variable. Why does that value not fit, and how should I read this column?",
+    "expected_output": "A VHDL integer is 32 bits signed, while a 32-bit bus written as unsigned decimal goes up to 4294967295; the standard only guarantees that INTEGER includes the range -2147483647 to +2147483647. The simulation does not stop and the variable keeps its old value. The fix is to read wide columns digit by digit into an unsigned.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [
+        "IEEE_1076_2008/clause_5_2_3_2"
+      ],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/textio_read_integer_out_of_range"
+      ],
+      "acceptable_sections": [
+        "IEEE_1076_2000/clause_3_1_2_1"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/textio_read_integer_out_of_range",
+          "quote": "A VHDL `integer` is 32 bits signed. A 32-bit bus written as unsigned decimal goes up to 4294967295."
+        },
+        {
+          "id": "KNOWN_ERRORS/textio_read_integer_out_of_range",
+          "quote": "The simulation does not stop, and the variable keeps its old value."
+        },
+        {
+          "id": "KNOWN_ERRORS/textio_read_integer_out_of_range",
+          "quote": "Read wide columns digit by digit into an `unsigned`."
+        },
+        {
+          "id": "IEEE_1076_2008/clause_5_2_3_2",
+          "quote": "The range of INTEGER is implementation dependent, but it is guaranteed to include the range –2147483647 to +2147483647."
+        }
+      ]
+    },
+    "comments": "Pasted xsim run-time message with the words of the title of entry 3.1; the value above 2147483647 separates it from 3.3 (the other TEXTIO READ entry, about commas). The rule behind it is the guaranteed range of INTEGER, stated in the 2008 standard (a testbench is VHDL-2008); the 2000 edition has the same sentence."
+  },
+  {
+    "name": "err-file-could-not-be-opened-xsim-start",
+    "input": "The simulation dies right at the start:\n\nERROR: File stim_in.csv could not be opened\non HDL file fir_decim_tb.vhd line 38\nERROR: [Simtcl 6-50] Simulation engine failed to start: The Simulation shut down unexpectedly during initialization.\n\nstim_in.csv exists; it lies in the project folder, next to the tb directory. Why can xsim not find it?",
+    "expected_output": "A relative file name is looked up in the directory xsim runs in; in the examples that is work_proj/, not the project folder that holds the CSV files. Copy the CSV files into the simulator's working directory before running, and always open the file with a status and check it.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/test_vector_file_could_not_be_opened"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/test_vector_file_could_not_be_opened",
+          "quote": "A relative file name is looked up in the directory `xsim` runs in. In the examples that is `work_proj/`, not the project folder that holds the CSV files."
+        },
+        {
+          "id": "KNOWN_ERRORS/test_vector_file_could_not_be_opened",
+          "quote": "Copy the CSV files into the simulator's working directory before running; both examples have copies in `work_proj/`. Always open with a status and check it."
+        }
+      ]
+    },
+    "comments": "The message is modelled on the Message block of entry 3.2 with other file names. It carries the code [Simtcl 6-50], which stands in the entry's text but in no entry title, so the code rule finds nothing and the model must pick the entry from the words 'File ... could not be opened'."
+  },
+  {
+    "name": "err-csv-second-column-keeps-old-value",
+    "input": "My testbench reads one row of the vector file per clock: one readline, then read(l, a) and read(l, b) into two integer variables. A row looks like 17,-203 and all the values are small. a follows the file, but b never moves away from its previous value, so the checker compares stale numbers on every row. The simulator complains about the read on each row but keeps running. The file comes from a MATLAB script on a Windows PC. What is wrong with the way I read the row?",
+    "expected_output": "read(l, int) skips blanks, not commas, so the second column of a row like 1,2 fails; files written on Windows also end each line with a carriage return. After the failed read the simulation continues and the variable keeps its previous value, so the testbench goes on comparing stale numbers. The fix is to turn commas and carriage returns into blanks before reading, and to skip the header row with one readline.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/textio_read_non_integer_commas"
+      ],
+      "acceptable_sections": [
+        "IEEE_1076_2008/clause_16_4",
+        "IEEE_1076_2000/clause_14_3"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/textio_read_non_integer_commas",
+          "quote": "`read(l, int)` skips blanks, not commas, so the second column of `1,2` fails. Files written on Windows end each line with a carriage return."
+        },
+        {
+          "id": "KNOWN_ERRORS/textio_read_non_integer_commas",
+          "quote": "After either one the simulation continues and the variable keeps its previous value, so the testbench goes on comparing stale numbers."
+        },
+        {
+          "id": "KNOWN_ERRORS/textio_read_non_integer_commas",
+          "quote": "Turn commas and carriage returns into blanks before reading, and skip the header row with one `readline`."
+        }
+      ]
+    },
+    "comments": "Symptom in the user's own words, without the message text: the second column of a comma-separated row is never read. Entry 3.1 (integer out of range) also leaves the variable at its old value, but its cause does not fit because the values are small; the row format 17,-203 and the Windows origin point to 3.3. The TEXTIO clause of the standard (both editions) states the rule that READ skips only space, non-breaking space and tab, so reading it is acceptable; the fix stands only in the entry."
+  },
+  {
+    "name": "err-every-beat-mismatch-model-without-pipeline",
+    "input": "My testbench compares the DUT output against the golden model cycle by cycle, and every beat mismatches. In the model's output CSV m_axis_tvalid is already 1 on the row of the first input, but the RTL has 6 pipeline registers before the output. How should the testbench do the comparison?",
+    "expected_output": "The golden CSV is written by a model that has no pipeline: it shows m_axis_tvalid = 1 on the same row as the input that caused it, while the RTL answers later. The fix is to compare beat by beat, in order, and ignore the cycle number.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model",
+          "quote": "The golden CSV is written by a model that has no pipeline. In both examples `test_vectors_out.csv` shows `m_axis_tvalid = 1` on the same row as the input that caused it (cycle 4, the first input). The RTL answers later: 8 clocks in the demapper, 10 stages in timing recovery."
+        },
+        {
+          "id": "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model",
+          "quote": "Compare beat by beat, in order, and ignore the cycle number."
+        }
+      ]
+    },
+    "comments": "Uses the words of the title of entry 3.4 (every beat mismatches, cycle by cycle, golden model) without copying it. No tool message, so the model must pick the entry from the titles; the stated pipeline delay rules out 3.5 (tolerance) and 4.6 (backpressure)."
+  },
+  {
+    "name": "err-feedback-loop-exact-compare-few-lsb-off",
+    "input": "The testbench for our carrier phase tracking loop (a PI loop filter that drives an NCO) checks every output sample for exact equality with the numbers a MATLAB double-precision model wrote. It fails on most samples: the DUT is off by 1 to 3 LSBs, worst in the first few dozen samples and smaller after that. In the waveform the loop clearly locks. Is the RTL wrong, or is the check wrong?",
+    "expected_output": "A fixed-point design with feedback does not follow a floating-point model bit for bit: each rounding difference is fed back, and the first beats differ while the loop settles. The fix is to compare with a settling period and a tolerance, as the timing recovery testbench does. A tolerance also hides real errors.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/closed_loop_needs_tolerance"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/closed_loop_needs_tolerance",
+          "quote": "A fixed-point design with feedback does not follow a floating-point model bit for bit. Each rounding difference is fed back, and the first beats differ while the loop settles."
+        },
+        {
+          "id": "KNOWN_ERRORS/closed_loop_needs_tolerance",
+          "quote": "Compare with a settling period and a tolerance, as `data/examples/timing recovery/tb/timing_recovery_tb.vhd` does."
+        },
+        {
+          "id": "KNOWN_ERRORS/closed_loop_needs_tolerance",
+          "quote": "A tolerance also hides real errors."
+        }
+      ]
+    },
+    "comments": "Own words, no title words: small mismatches on most samples of a feedback design, largest at the start, is the pattern of entry 3.5. Two entries of group 4 were opened and do not fit: 4.4 (rounding) is exactly one count and only on negative results, and 4.5 (loop gain) is a loop that never locks with growing mismatches, while here the loop locks."
+  },
+  {
+    "name": "err-xsim-batch-log-stops-no-result-line",
+    "input": "Our regression script marked the testbench run as green because xsim returned 0. But the log holds no result line from the testbench at all. Its last two lines are\n\n## run 5us\n## quit\n\nThe vector file grew last week to about 3000 rows at a 10 ns clock. Did the test pass, and why is there no result?",
+    "expected_output": "The batch script runs for a fixed time and the testbench needs longer, so the log simply ends and xsim returns exit code 0. A log without the SIMULATION PASSED line is a failure, whatever the exit code. Size the run from the vectors, (rows + drain cycles) times the clock period plus a margin, or use run -all, because the example testbenches stop their clock so the simulation ends by itself.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/simulation_ends_without_verdict"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/simulation_ends_without_verdict",
+          "quote": "The batch script runs for a fixed time, and the testbench needs longer."
+        },
+        {
+          "id": "KNOWN_ERRORS/simulation_ends_without_verdict",
+          "quote": "The log simply ends, and `xsim` returns exit code 0."
+        },
+        {
+          "id": "KNOWN_ERRORS/simulation_ends_without_verdict",
+          "quote": "Judge a run by the `SIMULATION PASSED` line. A log without it is a failure, whatever the exit code."
+        },
+        {
+          "id": "KNOWN_ERRORS/simulation_ends_without_verdict",
+          "quote": "Size the run from the vectors: (rows + drain cycles) × clock period, plus a margin. Or use `run -all`; both example testbenches stop their clock with `done <= true`, so the simulation ends by itself."
+        }
+      ]
+    },
+    "comments": "Entry 3.6 in the user's own words, deliberately without the words PASSED and FAILED of the request that is already in the dataset: a silent log that ends after a fixed 'run' with return value 0. The 3000 rows at 10 ns against 'run 5us' is the clue that the run time is too short."
+  },
+  {
+    "name": "err-loop-design-mismatch-exact-but-10-rows-late",
+    "input": "The testbench of our symbol timing recovery block (a feedback loop in fixed point, checked against the CSV of a MATLAB model) fails on practically every row of the expected-output file. I first blamed rounding inside the loop. But when I print both streams side by side, the DUT values are exactly the expected values, only 10 rows further down. The testbench checks row N of the CSV at clock N. What has to change, the RTL or the testbench?",
+    "expected_output": "The golden CSV is written by a model that has no pipeline, so it shows the output on the same row as the input that caused it, while the RTL answers later (10 stages in timing recovery). The testbench has to change: compare beat by beat, in order, and ignore the cycle number.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model",
+          "quote": "The golden CSV is written by a model that has no pipeline. In both examples `test_vectors_out.csv` shows `m_axis_tvalid = 1` on the same row as the input that caused it (cycle 4, the first input). The RTL answers later: 8 clocks in the demapper, 10 stages in timing recovery."
+        },
+        {
+          "id": "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model",
+          "quote": "Compare beat by beat, in order, and ignore the cycle number."
+        }
+      ]
+    },
+    "comments": "A trap between 3.4 and 3.5: a fixed-point feedback loop that fails on nearly every row looks like 3.5, but the DUT values are exactly the expected ones, shifted by a constant 10 rows, and the check is tied to the clock number. That is latency (3.4). Entry 3.5 (rounding fed back, a few counts, fix = tolerance) is not acceptable: its cause is excluded by the exact values and its fix does not remove the shift."
+  },
+  {
+    "name": "err-unanswerable-xvhdl-missing-shared-library",
+    "input": "Since the build machine was moved to a new Ubuntu image, the simulation step fails before it compiles anything:\n\n/opt/Xilinx/Vivado/2020.1/bin/unwrapped/lnx64.o/xvhdl: error while loading shared libraries: libtinfo.so.5: cannot open shared object file: No such file or directory\n\nThe same script and the same sources still work on my own PC. How do I fix this?",
+    "expected_output": "The knowledge base holds no known error for this failure: no entry covers a missing operating system library (libtinfo.so.5) when xvhdl starts, and the reference documents do not explain it either.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [
+        "errors"
+      ],
+      "answerable": false,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": []
+    },
+    "comments": "An operating system error when the tool starts; nothing should be returned. The trap is entry 3.2 ('File could not be opened'): its cause is a test-vector CSV missing from the simulator's working directory, which does not explain a missing shared library. Checked by search: no section of any collection mentions libtinfo, shared libraries, LD_LIBRARY_PATH or 'No such file or directory'."
+  },
+  {
+    "name": "err-saturation-wraps-llr-fields-48-instead-of-31",
+    "input": "My 16-QAM soft demapper fails in simulation on a handful of beats, always the ones where the golden file holds the largest LLR:\n\nError: beat 5 (input cycle 15): m_axis_tdata expected hi=2015 lo=1040 got hi=3120 lo=1040\nError: beat 11 (input cycle 23): m_axis_tdata expected hi=2015 lo=2015 got hi=2015 lo=3575\nNote: SIMULATION FAILED\n\nSplit into the 6-bit fields, the expected value is 31 in each field and I get 48 or 55 instead. All other beats match. What is wrong in the RTL and how do I fix it?",
+    "expected_output": "Every wrong field was expected at +31 and came back as 32 to 63, which is the low 6 bits of the value before saturation: the result was narrowed to 6 bits without a working clamp. The fix is to compare at full width first and narrow afterwards.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/saturation_wraps_instead_of_clamping"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/saturation_wraps_instead_of_clamping",
+          "quote": "Every wrong field was expected at +31 and came back as 32 to 63: the low 6 bits of the value before saturation."
+        },
+        {
+          "id": "KNOWN_ERRORS/saturation_wraps_instead_of_clamping",
+          "quote": "The result was narrowed to 6 bits without a working clamp."
+        },
+        {
+          "id": "KNOWN_ERRORS/saturation_wraps_instead_of_clamping",
+          "quote": "Compare at full width, then narrow."
+        }
+      ]
+    },
+    "comments": "Symptom given only as testbench mismatch lines and field values (expected 31, got 48 or 55), with none of the title words (saturation, wrap, clamp). Only a few beats fail, which rules out the every-beat latency entry and the closed-loop tolerance entry."
+  },
+  {
+    "name": "err-abs-most-negative-value-still-negative",
+    "input": "In xsim, abs() of my 12-bit signed sample is still negative for one input: abs(to_signed(-2048, 12)) comes back as -2048. Every other input gives the right magnitude and there is no warning. Why is abs of the most negative value still negative, and what is the fix?",
+    "expected_output": "+2048 does not fit in 12 bits two's complement, so abs returns the same bit pattern; the result is wrong for exactly one input value, full-scale negative. The fix is to widen the operand by one bit before abs.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/abs_of_most_negative_value"
+      ],
+      "acceptable_sections": [
+        "IEEE_1076_2008/annex_g_3_3_1"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/abs_of_most_negative_value",
+          "quote": "+2048 does not fit in 12 bits two's complement, so `abs` returns the same bit pattern."
+        },
+        {
+          "id": "KNOWN_ERRORS/abs_of_most_negative_value",
+          "quote": "Wrong for exactly one input value: full-scale negative."
+        },
+        {
+          "id": "KNOWN_ERRORS/abs_of_most_negative_value",
+          "quote": "Widen by one bit before `abs`."
+        }
+      ]
+    },
+    "comments": "Easy case: the request carries the words of the title (abs, most negative value, still negative). The entry has no message code, so the model must pick it from the titles. The numeric_std note G.3.3.1 of the 2008 standard states the same rule and the same fix (an extra bit), so it is acceptable in the reference lane."
+  },
+  {
+    "name": "err-signed-times-unsigned-sign-flips-from-128",
+    "input": "I multiply a signed 16-bit metric by an unsigned 8-bit gain with  p <= m * signed(gain);  It compiles and runs with no warning. The product is right for small gains, but with m = 8192 and gain = 200 xsim gives -458752 instead of 1638400. Why does the signed times unsigned multiply come out negative?",
+    "expected_output": "The conversion with signed() only reinterprets the bits of the unsigned operand, so 200 becomes -56; the product is correct while the unsigned operand is below 128 and has its sign flipped from 128 up. The fix is to add a zero sign bit to the unsigned operand before converting it to signed.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/signed_times_unsigned"
+      ],
+      "acceptable_sections": [
+        "IEEE_1076_2008/annex_g_3_6_2"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/signed_times_unsigned",
+          "quote": "`signed(scale)` reinterprets the bits, so 200 becomes −56."
+        },
+        {
+          "id": "KNOWN_ERRORS/signed_times_unsigned",
+          "quote": "Correct while the unsigned operand is below 128, sign flipped from 128 up."
+        },
+        {
+          "id": "KNOWN_ERRORS/signed_times_unsigned",
+          "quote": "Add a zero sign bit first."
+        }
+      ]
+    },
+    "comments": "Easy case: the request names the signed times unsigned multiply and the negative result, as the title does. The product-width entry (Array sizes do not match) is not acceptable: the report has no width error, only a wrong sign. The numeric_std note G.3.6.2 of the 2008 standard states the same cause and fix (an extra bit for the sign), so it is acceptable in the reference lane."
+  },
+  {
+    "name": "err-rounding-one-lsb-off-below-zero",
+    "input": "My demapper RTL and the MATLAB golden model disagree by exactly 1 LSB on some output LLRs, and only where the LLR is below zero. All the positive ones match. In the RTL I scale the product down with  / 8192.  No tool message, just the testbench mismatches. What causes this and what should the RTL do instead?",
+    "expected_output": "Three ways of dividing by a power of two round differently, and the design used a different one from the golden model; the pattern is mismatches of exactly one count only on negative results. The RTL must do what the specification says: for the demapper r = (p + 4096) >>> 13, that is add the rounding constant and then use shift_right on a signed, and not use / 8192.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/rounding_off_by_one_on_negatives"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/rounding_off_by_one_on_negatives",
+          "quote": "Three ways of dividing by a power of two round differently, and the design used a different one from the golden model."
+        },
+        {
+          "id": "KNOWN_ERRORS/rounding_off_by_one_on_negatives",
+          "quote": "Mismatches of exactly one count, only on negative results, or only on exact halves."
+        },
+        {
+          "id": "KNOWN_ERRORS/rounding_off_by_one_on_negatives",
+          "quote": "Do what the specification says. For the demapper it is `r = (p + 4096) >>> 13`: add the rounding constant, then `shift_right` on a `signed`."
+        },
+        {
+          "id": "KNOWN_ERRORS/rounding_off_by_one_on_negatives",
+          "quote": "Do not use `/ 8192`."
+        }
+      ]
+    },
+    "comments": "Own words: '1 LSB', 'below zero', '/ 8192'; the word rounding is not used. The closed-loop tolerance entry also speaks of mismatches of a few counts, but it needs feedback and mismatches on most beats, so it is not acceptable here."
+  },
+  {
+    "name": "err-loop-gain-shift-ignores-fractional-bits",
+    "input": "The timing recovery RTL never locks in simulation. mu on m_axis_tuser drifts away from the golden model and the mismatches get bigger through the run instead of dying out after the first beats. The specification gives K1 = 2^-7 and K2 = 2^-15, so I shift the timing error right by 7 for the proportional path and right by 15 for the integrator. What did I get wrong?",
+    "expected_output": "The gains K1 = 2^-7 and K2 = 2^-15 are given for real values, but in the RTL the error e and the loop state have different numbers of fractional bits, and the shift has to include that difference. With a difference of 8 bits, K1 becomes a shift by 1 to the left and K2 a shift by 7 to the right.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/loop_gain_scaling"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/loop_gain_scaling",
+          "quote": "The gains are given for real values: K1 = 2^-7 and K2 = 2^-15. In the RTL the error `e` and the loop state have different numbers of fractional bits, and the shift has to include the difference."
+        },
+        {
+          "id": "KNOWN_ERRORS/loop_gain_scaling",
+          "quote": "So K1 becomes a shift by 8 − 7 = 1 to the left, and K2 a shift by 15 − 8 = 7 to the right."
+        },
+        {
+          "id": "KNOWN_ERRORS/loop_gain_scaling",
+          "quote": "The loop never locks or oscillates, and the mismatches in `m_axis_tuser` (mu) grow instead of settling."
+        }
+      ]
+    },
+    "comments": "Must be told apart from 'False failures when a closed loop is compared bit for bit' (3.5): there the mismatches are a few counts and largest at the start, here they grow and the loop never locks, and the request shows shifts taken straight from the real-valued gains. 3.5 is not acceptable because its fix (a tolerance) would hide this error."
+  },
+  {
+    "name": "err-axi-stream-data-changes-while-stalled",
+    "input": "The demapper testbench passes while m_axis_tready is held high. In the part of the test that pulls m_axis_tready low for a few cycles it reports:\n\ncycle 212: m_axis_tdata changed while stalled\nmissing output beats: expected 44 got 41\n\nWhat is the cause in the RTL and how should the backpressure be handled?",
+    "expected_output": "Only the valid bit is held when the output is stalled and the data registers keep moving, or an input is accepted while the pipeline cannot move. The fix is one enable for the whole pipeline, and accepting input only when that enable is high.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/axi_stream_stall"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/axi_stream_stall",
+          "quote": "Only the valid bit is held when the output is stalled and the data registers keep moving, or an input is accepted while the pipeline cannot move."
+        },
+        {
+          "id": "KNOWN_ERRORS/axi_stream_stall",
+          "quote": "One enable for the whole pipeline, and accept input only when that enable is high."
+        }
+      ]
+    },
+    "comments": "Easy case: the pasted testbench lines carry the title words (changed while stalled, beats, backpressure). The cycle-exact comparison entry also mentions 'missing output beats' but as a testbench count check; its cause does not fit a failure that appears only when tready goes low."
+  },
+  {
+    "name": "err-agent-line-magnitude-negative-for-full-scale-input",
+    "input": "Fix the 1 problem(s) the checks found in the VHDL-93 RTL of entity 'llr_demap16'.\nThe simulation fails on a single beat: the one where the I sample on s_axis_tdata is -2048.\nFor that sample the magnitude stage gives -2048 instead of 2048, so the LLRs of the beat are wrong.\nAll other beats match the golden file and no tool printed a warning.",
+    "expected_output": "The result is wrong for exactly one input value, full-scale negative: +2048 does not fit in 12 bits two's complement, so abs returns the same bit pattern. The fix is to widen the value by one bit before abs.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/abs_of_most_negative_value"
+      ],
+      "acceptable_sections": [
+        "IEEE_1076_2008/annex_g_3_3_1"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/abs_of_most_negative_value",
+          "quote": "Wrong for exactly one input value: full-scale negative."
+        },
+        {
+          "id": "KNOWN_ERRORS/abs_of_most_negative_value",
+          "quote": "+2048 does not fit in 12 bits two's complement, so `abs` returns the same bit pattern."
+        },
+        {
+          "id": "KNOWN_ERRORS/abs_of_most_negative_value",
+          "quote": "Widen by one bit before `abs`."
+        }
+      ]
+    },
+    "comments": "Hardware Agent 'Fix the N problem(s)' line followed by a prose description instead of its JSON state, with no message code; tests that it is still read as an error report and that the model finds the abs entry from 'magnitude' and '-2048' alone (the word abs is not used). The saturation entry does not fit: one input value fails, not every value above a limit. The numeric_std note G.3.3.1 exists only in the 2008 standard and states the same rule, so it is acceptable."
+  },
+  {
+    "name": "err-llr-sign-flip-depends-on-scale-not-on-size",
+    "input": "Simulation of my soft demapper: for some beats an LLR that should be large and positive comes out negative, so the decoder gets a confident bit with the wrong sign. No tool message. I narrowed it down: with the noise scale input at 100 every beat matches the golden file, including the strongest symbols, which come out at +31 as expected. The wrong signs only appear once the noise scale input is 128 or higher. Where is the bug in the RTL?",
+    "expected_output": "The pattern is that of an unsigned operand converted with signed(): the result is correct while the unsigned operand is below 128 and its sign is flipped from 128 up, because signed(scale) reinterprets the bits, so 200 becomes -56. The fix is to add a zero sign bit to the unsigned operand first.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/signed_times_unsigned"
+      ],
+      "acceptable_sections": [
+        "IEEE_1076_2008/annex_g_3_6_2"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/signed_times_unsigned",
+          "quote": "Correct while the unsigned operand is below 128, sign flipped from 128 up."
+        },
+        {
+          "id": "KNOWN_ERRORS/signed_times_unsigned",
+          "quote": "`signed(scale)` reinterprets the bits, so 200 becomes −56."
+        },
+        {
+          "id": "KNOWN_ERRORS/signed_times_unsigned",
+          "quote": "Add a zero sign bit first."
+        }
+      ]
+    },
+    "comments": "A confident LLR with the wrong sign is also the symptom line of saturation_wraps_instead_of_clamping, so the model may read that entry too; it is not acceptable, because the report excludes its cause (the strongest symbols clamp correctly to +31 at scale 100) and its fix would not repair this. The deciding detail is the threshold of 128 on the unsigned noise scale input: the flip depends on the unsigned operand, not on the size of the result. The numeric_std note G.3.6.2 of the 2008 standard gives the same cause and fix and is acceptable."
+  },
+  {
+    "name": "err-synth-8-327-latch-by-code-arbiter",
+    "input": "WARNING: [Synth 8-327] inferring latch for variable 'grant_reg' [bus_arbiter.vhd:58]\n\nThe specification of this block forbids latches. Why does synthesis build one for grant, and how do I get rid of it?",
+    "expected_output": "The signal is assigned in a combinational process but not on every path, so it has to remember its value, which is a latch; a latch inference typically occurs when a signal is not explicitly assigned in all branches of an if or case statement. Fix it by giving the signal a default at the top of the process, or by adding the else, or by making the process clocked if a register was meant. To check, search the synthesis log for Synth 8-327 and confirm that Register as Latch is 0 in impl_out/utilization.rpt.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG901/memory_elements"
+      ],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/synth_8_327_inferring_latch"
+      ],
+      "acceptable_sections": [
+        "AMD_UG901/latches"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/synth_8_327_inferring_latch",
+          "quote": "In a combinational process the signal is not assigned on every path, so it has to remember its value."
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_327_inferring_latch",
+          "quote": "Give the signal a default at the top of the process, or add the `else`, or make the process clocked if a register was meant."
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_327_inferring_latch",
+          "quote": "Search the synthesis log for `Synth 8-327`, and check that `Register as Latch` is 0 in `impl_out/utilization.rpt`."
+        },
+        {
+          "id": "AMD_UG901/memory_elements",
+          "quote": "A latch inference typically occurs when you do not explicitly assign a signal in all branches of an if or case statement."
+        },
+        {
+          "id": "AMD_UG901/memory_elements",
+          "quote": "Review the HDL source code for a not explicitly assigned signal if Vivado synthesis infers unexpected Latches."
+        }
+      ]
+    },
+    "comments": "Pasted Synth 8-327 warning with new signal and file names (not the 'q_reg' / 'next_state_reg' requests already in the dataset); the code picks entry 5.1 by rule. The UG901 section 'Memory Elements' (VHDL support, combinatorial processes) states the rule behind it and what to review in the source; the section 'Latches' names the same cause more briefly and is acceptable."
+  },
+  {
+    "name": "err-synth-8-6859-multi-driven-by-code",
+    "input": "CRITICAL WARNING: [Synth 8-6859] multi-driven net on pin busy_o_OBUF with 1st driver pin 'busy_r_reg__0/Q' [uart_tx.vhd:74]\nCRITICAL WARNING: [Synth 8-6859] multi-driven net on pin busy_o_OBUF with 2nd driver pin 'busy_r_reg/Q' [uart_tx.vhd:112]\n\nsynth_design still says it completed successfully. What do these two lines mean, and what do I have to change?",
+    "expected_output": "One signal is assigned in two processes, and the two file:line references in the Synth 8-6859 lines point at the two assignments. The fix is to assign each signal in exactly one process. Synthesis does not fail on this; the run stops one step later, in opt_design.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/synth_8_6859_multi_driven_net"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [
+        "KNOWN_ERRORS/xsim_43_3249_signal_driven_twice"
+      ],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/synth_8_6859_multi_driven_net",
+          "quote": "One signal is assigned in two processes. The two `file:line` references in the `Synth 8-6859` lines point at the two assignments."
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_6859_multi_driven_net",
+          "quote": "Assign each signal in exactly one process."
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_6859_multi_driven_net",
+          "quote": "Synthesis does not fail on this; the run stops one step later, in `opt_design`."
+        }
+      ]
+    },
+    "comments": "Pasted pair of Synth 8-6859 critical warnings; the first code of the title of entry 5.2 picks it by rule. Entry 2.6 is acceptable: it states the same cause (signal assigned in two processes) and the same fix, and names Synth 8-6859 in its text."
+  },
+  {
+    "name": "err-synth-8-614-sensitivity-by-code",
+    "input": "WARNING: [Synth 8-614] signal 'en_i' is read in the process but is not in the sensitivity list [mux_ctrl.vhd:47]\n\nIt is only a warning. Is it harmless, or do I need to change the code?",
+    "expected_output": "It is not harmless: synthesis builds the logic as if the missing signal were listed, while simulation re-evaluates the process only when a listed signal changes, so the hardware and the simulation disagree, and the simulation is the one that is wrong. Vivado synthesis issues a warning and adds the missing signals to the sensitivity list; to avoid problems during simulation, the missing signals must be added explicitly in the HDL source code. Fix it by listing every signal the process reads, or by writing process(all) in VHDL-2008, or by using a concurrent assignment.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [
+        "AMD_UG901/missing_signals"
+      ],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/synth_8_614_sensitivity_list"
+      ],
+      "acceptable_sections": [
+        "AMD_UG901/sensitivity_list",
+        "AMD_UG901/missing_signals_2"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/synth_8_614_sensitivity_list",
+          "quote": "Synthesis builds the AND gate as if `b` were listed. Simulation re-evaluates the process only when `a` changes. The hardware and the simulation then disagree, and the simulation is the one that is wrong."
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_614_sensitivity_list",
+          "quote": "List every signal the process reads, or write `process(all)` in VHDL-2008 (1.4), or use a concurrent assignment: `y <= a and b;`."
+        },
+        {
+          "id": "AMD_UG901/missing_signals",
+          "quote": "Vivado synthesis issues a warning message."
+        },
+        {
+          "id": "AMD_UG901/missing_signals",
+          "quote": "Vivado synthesis adds the missing signals to the sensitivity list."
+        },
+        {
+          "id": "AMD_UG901/missing_signals",
+          "quote": "IMPORTANT! To avoid problems during simulation, explicitly add all missing signals in the HDL source code and re-run synthesis."
+        }
+      ]
+    },
+    "comments": "Pasted Synth 8-614 warning; the code picks entry 5.3 by rule. The UG901 section 'Missing Signals' under Combinatorial Processes describes this case (warning, synthesis adds the signal, the source must be corrected); 'Sensitivity List' (the rule that the list holds all signals read) and the second 'Missing Signals' under VHDL Sequential Logic (same text) are acceptable."
+  },
+  {
+    "name": "err-synth-8-439-module-not-found-by-code",
+    "input": "My synthesis script dies right away with:\n\nERROR: [Synth 8-439] module 'cic_decimator_tb' not found\nERROR: [Common 17-69] Command failed: Vivado Synthesis failed\n\nWhat should I change?",
+    "expected_output": "The name given after -top is not an entity in the files that were read: a spelling mistake, the testbench name, or a source file that was never read. The fix is that -top must be the entity name of the design.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/synth_8_439_top_not_found"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/synth_8_439_top_not_found",
+          "quote": "The name after `-top` is not an entity in the files that were read: a spelling mistake, the testbench name, or a source file that was never read."
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_439_top_not_found",
+          "quote": "`-top` is the entity name of the design."
+        }
+      ]
+    },
+    "comments": "Pasted Synth 8-439 error with a testbench-like name; the code picks entry 5.4 by rule. Target is 'other' because the mistake is in the synth_design call of the build script, not in the HDL."
+  },
+  {
+    "name": "err-project-1-486-black-box-by-code",
+    "input": "Running our non-project Tcl build of the receiver top level, synth_design printed this and still said it completed successfully:\n\nCRITICAL WARNING: [Project 1-486] Could not resolve non-primitive black box cell 'agc_loop' instantiated as 'u_agc' [rx_top.vhd:88]\n\nWhat is missing in the build?",
+    "expected_output": "A component is instantiated, but the file with its entity was not read, or the entity has a different name from the component. The fix is to add a read_vhdl for every source file of the design. Instantiating with entity work.<name> in place of a component declaration turns the missing file into an immediate error.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/project_1_486_black_box"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/project_1_486_black_box",
+          "quote": "A component is instantiated, but the file with its entity was not read, or the entity has a different name from the component."
+        },
+        {
+          "id": "KNOWN_ERRORS/project_1_486_black_box",
+          "quote": "Add a `read_vhdl` for every source file of the design. Instantiating with `entity work.sub` in place of a component declaration turns the missing file into an immediate error (1.9)."
+        }
+      ]
+    },
+    "comments": "Pasted Project 1-486 critical warning (first code of the title of entry 5.5). Target 'other': the stated fix is a read_vhdl line in the build script; 'rtl' would be defensible too, because the second cause (entity name differs from the component) is in the HDL."
+  },
+  {
+    "name": "err-empty-utilization-after-clean-synthesis",
+    "input": "Synthesis of my 4-stage FIR pipeline finishes with 0 errors and not a single warning, but the utilization report shows 0 slice LUTs, 0 slice registers and no DSP48E1. Only the output buffers are left, and timing passes with an enormous slack. Where did the filter go, and how do I catch this next time?",
+    "expected_output": "Synthesis removes everything that does not affect an output; that happens to a whole pipeline when the last stage is not connected to the output port, or the output is driven from the wrong signal or a constant. The pattern is far fewer LUTs and registers than expected, no DSPs, and timing met with a very large margin. To catch it, compare impl_out/utilization.rpt with what the design should need.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/logic_removed_without_message"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/logic_removed_without_message",
+          "quote": "Synthesis removes everything that does not affect an output. That happens to a whole pipeline when the last stage is not connected to the output port, or the output is driven from the wrong signal or a constant."
+        },
+        {
+          "id": "KNOWN_ERRORS/logic_removed_without_message",
+          "quote": "Far fewer LUTs and registers than expected, no DSPs, and timing met with a very large margin."
+        },
+        {
+          "id": "KNOWN_ERRORS/logic_removed_without_message",
+          "quote": "Compare `impl_out/utilization.rpt` with what the design should need."
+        }
+      ]
+    },
+    "comments": "Entry 5.6 has no message code, so the model must pick it from the titles; the request describes the symptom (empty utilization, clean log, huge slack) without the title words 'disappears' or 'removed'. Entry 5.7 also shows a clean log with little logic, but its cause (a delay in RTL) does not fit."
+  },
+  {
+    "name": "err-wait-for-in-rtl-becomes-wire",
+    "input": "In my RTL I hold a sample with a process that has no sensitivity list:\n\nprocess\nbegin\n  hold_q <= adc_d;\n  wait for 20 ns;\nend process;\n\nIn simulation hold_q updates every 20 ns. Synthesis gave 0 errors and 0 warnings, but the cell usage is just one IBUF and one OBUF, no register. Why does the hardware not match the simulation?",
+    "expected_output": "Synthesis ignores delays, both wait for and after, so the simulation samples the input at the stated interval while the hardware is a plain wire. Use delays in testbenches only; in RTL, time is counted in clock cycles, so use a register or a counter of clock edges.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/wait_for_dropped_in_synthesis"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/wait_for_dropped_in_synthesis",
+          "quote": "Synthesis ignores delays: `wait for` and `after`. The simulation samples `d` every 10 ns; the hardware is a wire."
+        },
+        {
+          "id": "KNOWN_ERRORS/wait_for_dropped_in_synthesis",
+          "quote": "Use delays in testbenches only. In RTL, time is counted in clock cycles: use a register, or a counter of clock edges."
+        }
+      ]
+    },
+    "comments": "Entry 5.7 has no code; the request shows the 'wait for' in RTL and the clean log with only IBUF and OBUF, in the user's words. Distractors by title are 1.5 (wait statement and sensitivity list, a compile error) and 5.6 (logic removed); neither cause fits."
+  },
+  {
+    "name": "err-sim-ignores-input-netlist-does-not-no-code",
+    "input": "One combinational process in my RTL is\n\nprocess(sel)\nbegin\n  y <= sel and mask;\nend process;\n\nIn the behavioural simulation y only changes when sel changes; toggling mask alone does nothing. The synthesized netlist behaves like a plain AND of both inputs. Which of the two is right, and how do I make them agree?",
+    "expected_output": "Synthesis builds the AND gate as if the missing signal were in the list, while simulation re-evaluates the process only when the listed signal changes. The hardware and the simulation then disagree, and the simulation is the one that is wrong. Fix it by listing every signal the process reads, or by writing process(all) in VHDL-2008, or by using a concurrent assignment.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/synth_8_614_sensitivity_list"
+      ],
+      "acceptable_sections": [
+        "AMD_UG901/missing_signals",
+        "AMD_UG901/missing_signals_2",
+        "AMD_UG901/sensitivity_list"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/synth_8_614_sensitivity_list",
+          "quote": "Synthesis builds the AND gate as if `b` were listed. Simulation re-evaluates the process only when `a` changes. The hardware and the simulation then disagree, and the simulation is the one that is wrong."
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_614_sensitivity_list",
+          "quote": "List every signal the process reads, or write `process(all)` in VHDL-2008 (1.4), or use a concurrent assignment: `y <= a and b;`."
+        }
+      ]
+    },
+    "comments": "Symptom only for entry 5.3, whose title has the code Synth 8-614. No code, no log line and the words 'sensitivity list' are not used, so the model must pick the entry from the titles by the described simulation versus netlist mismatch. The UG901 sections 'Missing Signals' (two copies) and 'Sensitivity List' state the rule and are acceptable, but only the entry says which side is wrong."
+  },
+  {
+    "name": "err-drc-mdrv-1-second-code-only",
+    "input": "synth_design completed, but the next step of the build stops with:\n\nERROR: [DRC MDRV-1] Multiple Driver Nets: Net m_axis_tvalid_OBUF has multiple drivers: valid_r_reg__0/Q, and valid_r_reg/Q.\n\nWhat is wrong in the design?",
+    "expected_output": "One signal is assigned in two processes. The fix is to assign each signal in exactly one process. Synthesis does not fail on this mistake; the run stops one step later, in opt_design.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/synth_8_6859_multi_driven_net"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [
+        "KNOWN_ERRORS/xsim_43_3249_signal_driven_twice"
+      ],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/synth_8_6859_multi_driven_net",
+          "quote": "One signal is assigned in two processes."
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_6859_multi_driven_net",
+          "quote": "Assign each signal in exactly one process."
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_6859_multi_driven_net",
+          "quote": "Synthesis does not fail on this; the run stops one step later, in `opt_design`."
+        }
+      ]
+    },
+    "comments": "Only the SECOND code of the title of entry 5.2 (DRC MDRV-1) is pasted, as opt_design prints it; tests that the code rule matches a code anywhere in a title. Entry 2.6 is acceptable: same cause and same fix."
+  },
+  {
+    "name": "err-vivado-12-584-no-ports-matched-by-code",
+    "input": "Vivado prints this while it reads my constraints file in synth_design, then carries on as if nothing happened:\n\nWARNING: [Vivado 12-584] No ports matched 'sys_clk'. [fir_decim.xdc:3]\n\nLine 3 of the file is my create_clock. What is wrong, and does it matter if it is only a warning?",
+    "expected_output": "The XDC names a port the design does not have. It matters: the run goes on with no clock at all, so nothing is timed and nothing can fail. The fix is to use the port name from the entity in the constraint.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vivado_12_584_no_ports_matched"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vivado_12_584_no_ports_matched",
+          "quote": "The XDC names a port the design does not have. Here the constraint says `clk` and the entity's clock port is `aclk`."
+        },
+        {
+          "id": "KNOWN_ERRORS/vivado_12_584_no_ports_matched",
+          "quote": "The run goes on with no clock at all, so nothing is timed and nothing can fail."
+        },
+        {
+          "id": "KNOWN_ERRORS/vivado_12_584_no_ports_matched",
+          "quote": "Use the port name from the entity."
+        }
+      ]
+    },
+    "comments": "Pasted WARNING with the first code of the title of entry 6.1 (other port and file names than the entry); the request says the failing line is the create_clock, so the entry's 'no clock at all' consequence applies. The code picks the entry by rule; no other entry has this cause (constraint on a port that does not exist)."
+  },
+  {
+    "name": "err-place-30-58-io-placement-by-code",
+    "input": "place_design stops in my non-project run of the block chan_bank on xc7z020clg400-1:\n\nERROR: [Place 30-58] IO placement is infeasible. Number of unplaced terminals (268) is greater than number of available sites (125).\nERROR: [Place 30-374] IO placer failed to find a solution\n\nThe block is only a sub-module with wide data buses. Why does the placer want a pin for every bit, and how do I get past this?",
+    "expected_output": "Plain synth_design treats the block as a complete chip and puts an I/O buffer on every port bit, and the xc7z020clg400 package has 125 user I/O pins. A block that is not the top level of a chip has to be synthesized out of context; the same design then places without error.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/place_30_58_io_placement_infeasible"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/place_30_58_io_placement_infeasible",
+          "quote": "Plain `synth_design` treats the block as a complete chip and puts an I/O buffer on every port bit. The xc7z020clg400 package has 125 user I/O pins."
+        },
+        {
+          "id": "KNOWN_ERRORS/place_30_58_io_placement_infeasible",
+          "quote": "Synthesize a block that is not the top level of a chip out of context. The same 200-bit design then places without error."
+        }
+      ]
+    },
+    "comments": "Pasted placer ERROR with the code of entry 6.2, other terminal count. Entry 6.5 is also about unconstrained ports but at write_bitstream with another cause and fix, so it is not acceptable."
+  },
+  {
+    "name": "err-route-35-328-timing-not-met-by-code",
+    "input": "My non-project Tcl run for a 250 MHz build ended with exit code 0 and 0 errors, but the log has this:\n\nINFO: [Route 35-57] Estimated Timing Summary | WNS=-1.874 | TNS=-41.220| WHS=0.191  | THS=0.000  |\nWARNING: [Route 35-328] Router estimated timing not met.\nINFO: [Route 35-16] Router Completed Successfully\n\nThe worst path in the report shows Logic Levels: 11 (CARRY4=8 LUT3=1 LUT6=2). Did the build pass or not, and what do I change?",
+    "expected_output": "The build did not meet timing: the script runs to its end and the failure is stated only in the timing report. The cause is too much logic between two registers for the clock period, which the Logic Levels line names. The fix is to add a register stage in that path, for example by splitting the wide addition or the adder tree over two clocks. After every run the timing summary report must be read for 'All user specified timing constraints are met.' and WNS >= 0, without relying on the exit code or on the absence of errors.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/route_35_328_timing_not_met"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/route_35_328_timing_not_met",
+          "quote": "The script runs to its end. The failure is stated only in the timing report"
+        },
+        {
+          "id": "KNOWN_ERRORS/route_35_328_timing_not_met",
+          "quote": "Too much logic between two registers for the clock period. `Logic Levels` names it: here seven carry cells of one wide addition."
+        },
+        {
+          "id": "KNOWN_ERRORS/route_35_328_timing_not_met",
+          "quote": "Add a register stage in that path: split the wide addition or the adder tree over two clocks"
+        },
+        {
+          "id": "KNOWN_ERRORS/route_35_328_timing_not_met",
+          "quote": "After every run read `impl_out/timing_summary.rpt` for `All user specified timing constraints are met.` and WNS ≥ 0. Do not rely on the exit code or on the absence of errors."
+        }
+      ]
+    },
+    "comments": "Pasted router WARNING with the code of entry 6.3 (the title carries the code in the middle, not at the start). Tests that a warning in a run that 'succeeded' is still routed to the timing-not-met entry; 6.4 is about untimed port paths, not a negative WNS."
+  },
+  {
+    "name": "err-io-ports-without-delay-wns-scope",
+    "input": "Place and route of my AXI-Stream filter block finished and the slack is positive (WNS 3.9 ns at 100 MHz). But the check_timing part of the timing summary flags 41 of my input ports and 30 of my output ports as HIGH, because nothing tells the tool when data arrives at or leaves the pins. My XDC has only the clock definition. Is the reported slack wrong, and what is the fix?",
+    "expected_output": "The XDC holds a create_clock and nothing else, so the check_timing checks report the non-clock input ports that are missing input delay constraints (and likewise the output ports). Paths that start at an input port or end at an output port are not timed, so the WNS figure describes the paths between registers only. For a block measured on its own, report the WNS as internal timing; for a real top level, constrain the ports.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "other",
+      "expected_sections": [
+        "AMD_UG906/check_timing_section"
+      ],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/no_input_delay_no_output_delay"
+      ],
+      "acceptable_sections": [
+        "AMD_UG949/no_input_output_delays_and_partial_input_output_"
+      ],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/no_input_delay_no_output_delay",
+          "quote": "The XDC holds a `create_clock` and nothing else."
+        },
+        {
+          "id": "KNOWN_ERRORS/no_input_delay_no_output_delay",
+          "quote": "Paths that start at an input port or end at an output port are not timed, so the WNS figure describes the paths between registers only."
+        },
+        {
+          "id": "KNOWN_ERRORS/no_input_delay_no_output_delay",
+          "quote": "For a block measured on its own, report the WNS as internal timing. For a real top level, constrain the ports"
+        },
+        {
+          "id": "AMD_UG906/check_timing_section",
+          "quote": "no_input_delay: Reports non-clock input ports that are missing input delay constraints."
+        },
+        {
+          "id": "AMD_UG906/check_timing_section",
+          "quote": "no_output_delay: Reports non-clock output ports without at least one output delay constraint."
+        },
+        {
+          "id": "AMD_UG906/check_timing_section",
+          "quote": "The Check Timing section of the Timing Summary Report lists issues related to missing or incomplete timing constraints. For complete timing signoff, you must constrain all path endpoints."
+        }
+      ]
+    },
+    "comments": "Entry 6.4 has no message code, so the model must pick it from the titles; the request describes the symptom in own words and avoids the check names no_input_delay / no_output_delay. The rule behind it is in the Check Timing section of UG906 (the only reference section that names the two checks); UG949 states the same rule in one line ('All I/O ports must be properly constrained'). The TIMING-18 methodology check of UG906 is a different report and is not acceptable."
+  },
+  {
+    "name": "err-drc-nstd-1-write-bitstream-by-code",
+    "input": "write_bitstream fails at the end of my Tcl flow for the processing block cfo_est on a Zynq-7020:\n\nERROR: [DRC NSTD-1] Unspecified I/O Standard: 74 out of 74 logical ports use I/O standard (IOSTANDARD) value 'DEFAULT', instead of a user assigned specific value.\n\nThe message offers a set_property command that lowers the severity of the check. Should I use it?",
+    "expected_output": "A bitstream needs a package pin and an I/O standard for every port, and the design had a clock constraint only. A processing block is not a chip, so no bitstream should be written for it: it belongs inside a top level that has the board's pin constraints and, on a Zynq part, the PS7 cell. Downgrading the check produces a bitstream with pins chosen by the tool, which must not be loaded on a board.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/drc_nstd_1_ucio_1_write_bitstream"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/drc_nstd_1_ucio_1_write_bitstream",
+          "quote": "A bitstream needs a package pin and an I/O standard for every port. The design had a clock constraint only."
+        },
+        {
+          "id": "KNOWN_ERRORS/drc_nstd_1_ucio_1_write_bitstream",
+          "quote": "A processing block is not a chip: do not write a bitstream for it. Put it inside a top level that has the board's pin constraints, and, on a Zynq part, the PS7 cell."
+        },
+        {
+          "id": "KNOWN_ERRORS/drc_nstd_1_ucio_1_write_bitstream",
+          "quote": "That produces a bitstream with pins chosen by the tool, which must not be loaded on a board."
+        }
+      ]
+    },
+    "comments": "Pasted DRC ERROR with the first code of the title of entry 6.5. Two group 5 titles also carry a [DRC ...] code (MDRV-1, INBB-3), so the match must be on the full code, not on the word DRC."
+  },
+  {
+    "name": "err-vivado-12-4739-second-code-only",
+    "input": "The synthesis log of my block agc_loop has exactly one critical warning and the run went through:\n\nCRITICAL WARNING: [Vivado 12-4739] create_clock:No valid object(s) found for '-objects [get_ports clk_in]'. [agc_loop.xdc:2]\n\nAfterwards the timing summary shows NA where the WNS should be. What is the cause and how do I fix it?",
+    "expected_output": "The XDC names a port the design does not have; in the recorded case the constraint says clk while the entity's clock port is aclk. The run goes on with no clock at all, so nothing is timed and nothing can fail. The fix is to use the port name from the entity; afterwards the timing summary shows checking no_clock (0) and WNS is a number, not NA.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vivado_12_584_no_ports_matched"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vivado_12_584_no_ports_matched",
+          "quote": "The XDC names a port the design does not have. Here the constraint says `clk` and the entity's clock port is `aclk`."
+        },
+        {
+          "id": "KNOWN_ERRORS/vivado_12_584_no_ports_matched",
+          "quote": "The run goes on with no clock at all, so nothing is timed and nothing can fail."
+        },
+        {
+          "id": "KNOWN_ERRORS/vivado_12_584_no_ports_matched",
+          "quote": "Use the port name from the entity."
+        },
+        {
+          "id": "KNOWN_ERRORS/vivado_12_584_no_ports_matched",
+          "quote": "In `impl_out/timing_summary.rpt`: `checking no_clock (0)`, and WNS is a number, not `NA`."
+        }
+      ]
+    },
+    "comments": "Only the SECOND code of the title of entry 6.1 is pasted ([Vivado 12-4739]); the first code and the words 'No ports matched' are absent. The message also holds two other square brackets (the Tcl [get_ports ...] and the file tag) that a code matcher must not trip over. Labelled easy because the pasted message uses the words of the title; the test is of the code rule, not of the wording."
+  },
+  {
+    "name": "err-two-failures-synth-8-614-and-place-30-58",
+    "input": "Two things in the Vivado log of my build of the block sym_sync, and I do not know which of them matters:\n\nWARNING: [Synth 8-614] signal 'gain_sel' is read in the process but is not in the sensitivity list [sym_sync.vhd:142]\nERROR: [Place 30-58] IO placement is infeasible. Number of unplaced terminals (231) is greater than number of available sites (125).\nERROR: [Place 30-374] IO placer failed to find a solution\n\nWhat is the cause of each one and how do I fix them?",
+    "expected_output": "[Synth 8-614]: a signal the process reads is not in its sensitivity list; synthesis builds the logic as if it were listed, but simulation re-evaluates the process only when a listed signal changes, so hardware and simulation disagree and the simulation is the one that is wrong. The fix is to list every signal the process reads, or to use a concurrent assignment. [Place 30-58]: plain synth_design treats the block as a complete chip and puts an I/O buffer on every port bit, and the xc7z020clg400 package has 125 user I/O pins. A block that is not the top level of a chip has to be synthesized out of context.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "rtl",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/synth_8_614_sensitivity_list",
+        "KNOWN_ERRORS/place_30_58_io_placement_infeasible"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/synth_8_614_sensitivity_list",
+          "quote": "Synthesis builds the AND gate as if `b` were listed. Simulation re-evaluates the process only when `a` changes. The hardware and the simulation then disagree, and the simulation is the one that is wrong."
+        },
+        {
+          "id": "KNOWN_ERRORS/synth_8_614_sensitivity_list",
+          "quote": "List every signal the process reads, or write `process(all)` in VHDL-2008 (1.4), or use a concurrent assignment"
+        },
+        {
+          "id": "KNOWN_ERRORS/place_30_58_io_placement_infeasible",
+          "quote": "Plain `synth_design` treats the block as a complete chip and puts an I/O buffer on every port bit. The xc7z020clg400 package has 125 user I/O pins."
+        },
+        {
+          "id": "KNOWN_ERRORS/place_30_58_io_placement_infeasible",
+          "quote": "Synthesize a block that is not the top level of a chip out of context. The same 200-bit design then places without error."
+        }
+      ]
+    },
+    "comments": "Two unrelated failures in one request, one from group 5 (synthesis warning) and one from group 6 (placer error); both entries must be read, each by its own code. The target is mixed: one fix is in the RTL file, the other in the build script, so 'rtl' is chosen because an HDL file is named, but 'other' is defensible and the target should not be scored strictly here."
+  },
+  {
+    "name": "err-license-not-found-no-known-error",
+    "input": "synth_design aborts right at the start on the lab PC:\n\nERROR: [Common 17-345] A valid license was not found for feature 'Synthesis' and/or device 'xc7k325t'. Please run the Vivado License Manager for assistance in determining which features and devices are licensed for your system.\n\nThe same script runs on my laptop for the xc7z020. What is the cause and how do I fix it?",
+    "expected_output": "The knowledge base holds no known error for this failure: no entry carries the code [Common 17-345], and neither the known errors nor the reference documents explain a missing Vivado license.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "other",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [
+        "errors"
+      ],
+      "answerable": false,
+      "style": "question",
+      "difficulty": "hard",
+      "evidence": []
+    },
+    "comments": "A license failure that no entry covers. Checked: no title carries [Common 17-345], the code and the words 'valid license' occur nowhere in the errors or reference text (only legal notices, IP catalog licensing and the VHDL protect directives mention a license). The service should return no entry rather than a synthesis entry such as [Synth 8-439], lured by the word synth_design."
+  },
+  {
+    "name": "err-tb-agent-rtl-vrfc-10-3801-signal-assign",
+    "input": "Fix this compiler error, given by the RTL it tests, in the VHDL-2008 testbench of entity 'nco_mixer': ERROR: [VRFC 10-3801] use <= to assign to signal 'phase_acc_r' [nco_mixer.vhd:87]",
+    "expected_output": "The assignment symbol does not match the kind of object. Use <= for signals and := for variables. The two also behave differently: a signal takes its new value after the process suspends, a variable at once.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/vrfc_10_3801_assignment_symbol"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "easy",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_3801_assignment_symbol",
+          "quote": "The assignment symbol does not match the kind of object."
+        },
+        {
+          "id": "KNOWN_ERRORS/vrfc_10_3801_assignment_symbol",
+          "quote": "`<=` for signals, `:=` for variables. They also behave differently: a signal takes its new value after the process suspends, a variable at once."
+        }
+      ]
+    },
+    "comments": "Testbench-agent line for a compiler error that stands in the RTL file; the pasted code VRFC 10-3801 is carried by the title of exactly one known error, so the code rule must pick that entry. No other entry has this code or this cause, so acceptable_errors is empty."
+  },
+  {
+    "name": "err-tb-agent-checks-outputs-right-but-clocks-late",
+    "input": "Fix the 1 problem(s) the checks found in the VHDL-2008 testbench of entity 'iq_scaler'.\nThe simulation runs to the end, but the testbench counts an error on all 240 rows of test_vectors_out.csv.\nIn the waveform the numbers from the design are right; they only come out 5 clocks after the row where the file lists them.\nThe file already has m_axis_tvalid = 1 on the row of the very first input sample.",
+    "expected_output": "The expected-output CSV is written by a model that has no pipeline, so it shows m_axis_tvalid = 1 on the same row as the input that caused it, while the RTL answers later. The fix is to compare beat by beat, in order, and ignore the cycle number: keep the rows with m_axis_tvalid = 1 as the expected beats, check each output beat the design delivers against the next expected one, and check the count at the end. Sample on the clock edge and drive after it, so the testbench never races the design.",
+    "additional_metadata": {
+      "kind": "error",
+      "target": "testbench",
+      "expected_sections": [],
+      "expected_examples": [],
+      "expected_errors": [
+        "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model"
+      ],
+      "acceptable_sections": [],
+      "acceptable_examples": [],
+      "acceptable_errors": [],
+      "expect_none": [],
+      "answerable": true,
+      "style": "agent_line",
+      "difficulty": "hard",
+      "evidence": [
+        {
+          "id": "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model",
+          "quote": "No tool message. The testbench reports a mismatch on every row."
+        },
+        {
+          "id": "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model",
+          "quote": "The golden CSV is written by a model that has no pipeline. In both examples `test_vectors_out.csv` shows `m_axis_tvalid = 1` on the same row as the input that caused it (cycle 4, the first input). The RTL answers later: 8 clocks in the demapper, 10 stages in timing recovery."
+        },
+        {
+          "id": "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model",
+          "quote": "Compare beat by beat, in order, and ignore the cycle number."
+        },
+        {
+          "id": "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model",
+          "quote": "Read the whole output file and keep the rows with `m_axis_tvalid = 1` as the expected beats"
+        },
+        {
+          "id": "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model",
+          "quote": "Drive the inputs, and check each output beat the design delivers against the next expected one"
+        },
+        {
+          "id": "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model",
+          "quote": "At the end, check the count:"
+        },
+        {
+          "id": "KNOWN_ERRORS/cycle_exact_compare_against_untimed_model",
+          "quote": "Sample on the clock edge and drive after it, so the testbench never races the design."
+        }
+      ]
+    },
+    "comments": "Testbench-agent 'checks found' line plus a person's description of the symptom, with no message code and none of the title's key words (beat, mismatch, cycle-by-cycle, golden model, latency); the model must pick the entry from the titles alone. Right values that arrive some clocks after the row of the file fit only the untimed-model entry; the closed-loop tolerance entry (differences of a few counts) and the AXI-Stream stall entry (lost or repeated beats) have another cause and fix."
+  }
+]
